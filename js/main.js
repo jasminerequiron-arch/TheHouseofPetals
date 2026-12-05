@@ -882,7 +882,7 @@ function renderProducts() {
         .map(([slug, value]) => [slug, value.title.replace(/\.$/, "")]),
     ].map(([slug, label]) => `
       <a class="filter-chip${slug === selectedCollection ? " is-active" : ""}"
-        href="shop.html${slug === "all" ? "" : `?collection=${slug}`}"
+        href="shop.html${slug === "all" ? "?v=round-fuzzy-20261205-2" : `?collection=${slug}&v=round-fuzzy-20261205-2`}"
         ${slug === selectedCollection ? 'aria-current="page"' : ""}>${label}</a>
     `).join("");
   }
