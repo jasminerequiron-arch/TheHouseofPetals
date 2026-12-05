@@ -71,12 +71,11 @@ h1 em, h2 em { color: var(--rose); font-weight: 500; }
 .section-heading .eyebrow { margin-bottom: 10px; }
 h2 { font-size: clamp(34px, 4vw, 47px); line-height: 1.15; }
 .section-heading > .text-link { margin-bottom: 8px; }
-.collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
 .collection-card { position: relative; min-height: 252px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 19px 21px 20px; border-radius: 3px; transition: transform .25s, box-shadow .25s; }
 .collection-card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px #6c4a3e12; }
 .collection-satin { background: #f8ece8; }
 .collection-wire { background: #edf0e9; }
-.collection-mini { background: #f1e9ed; }
 .collection-custom { background: #f8efe2; }
 .collection-gifts { background: #eeeae2; }
 .collection-art { position: absolute; top: 0; right: 0; width: 65%; height: 69%; display: grid; place-items: center; opacity: .94; }
