@@ -1144,14 +1144,12 @@ if (customForm) {
     return {
       flowerType,
       bouquetStyle,
-      flowerColors: flowerColors.map((input) => ({ name: input.value, color: input.dataset.color })),
+      flowerColors: flowerColors.map((input) => input.value),
       flowerCount,
       stems,
       validStems,
       wrapperColor: wrapper?.value,
-      wrapperHex: wrapper?.dataset.color,
       ribbonColor: ribbon?.value,
-      ribbonHex: ribbon?.dataset.color,
       message,
       specialInstructions,
       validColors,
@@ -1160,7 +1158,7 @@ if (customForm) {
 
   function updateCustomization() {
     latestCustomization = getCustomization();
-    const { flowerType, bouquetStyle, flowerColors, flowerCount, stems, wrapperHex, ribbonHex } = latestCustomization;
+    const { flowerType, stems } = latestCustomization;
     const stemOptions = CUSTOM_STEM_OPTIONS[flowerType];
     const flowerTotal = stems.reduce((total, selection) => {
       const stem = stemOptions.find((option) => option.type === selection.type);
@@ -1169,9 +1167,6 @@ if (customForm) {
         : 0);
     }, 0);
     const total = CUSTOM_BOUQUET_PRICING.designFee + flowerTotal;
-    const typeLabel = flowerLabels[flowerType];
-    const styleLabel = CUSTOM_BOUQUET_STYLE_LABELS[bouquetStyle];
-    const colorNames = flowerColors.map((color) => color.name);
     const stemNames = stems.map((selection) => {
       const stem = stemOptions.find((option) => option.type === selection.type);
       return `${selection.quantity} ${stem.label}`;
@@ -1181,20 +1176,6 @@ if (customForm) {
     document.querySelector("#flower-price").textContent = formatPrice(flowerTotal);
     document.querySelector("#custom-total").textContent = formatPrice(total);
 
-    const bloomContainer = document.querySelector("#preview-blooms");
-    bloomContainer.replaceChildren(...Array.from({ length: flowerCount }, (_, index) => {
-      const bloom = document.createElement("span");
-      bloom.className = "preview-bloom";
-      bloom.textContent = "✿";
-      bloom.style.setProperty("--bloom-color", flowerColors.length
-        ? flowerColors[index % flowerColors.length].color
-        : "#d7849b");
-      return bloom;
-    }));
-    document.querySelector("#preview-wrapper").style.setProperty("--wrapper-color", wrapperHex);
-    document.querySelector("#preview-ribbon").style.setProperty("--ribbon-color", ribbonHex);
-    document.querySelector("#preview-caption").textContent =
-      `A ${typeLabel} bouquet — ${styleLabel} — with ${stemNames || "your chosen stems"} in ${colorNames.join(" and ") || "your chosen colors"}`;
     document.querySelector("#custom-pricing-note").textContent =
       `Stem prices vary by flower. The ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design and wrapping fee is included. Choose a total of 3 to 12 stems.`;
     document.querySelector("#message-count").textContent = String(document.querySelector("#personal-message").value.length);
@@ -1225,7 +1206,7 @@ if (customForm) {
     const customization = {
       flowerType: latestCustomization.flowerType,
       bouquetStyle: latestCustomization.bouquetStyle,
-      flowerColors: latestCustomization.flowerColors.map((color) => color.name),
+      flowerColors: latestCustomization.flowerColors,
       flowerCount: latestCustomization.flowerCount,
       stems: latestCustomization.stems,
       wrapperColor: latestCustomization.wrapperColor,
