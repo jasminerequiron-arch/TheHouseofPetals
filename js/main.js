@@ -587,6 +587,57 @@ const products = [
     style: "round-bouquet",
     featured: false,
   },
+  {
+    id: "satin-round-money-bouquet",
+    name: "Satin Round Money Bouquet",
+    description: "A round satin ribbon bouquet with your chosen number of bills.",
+    material: "Satin Ribbon",
+    price: 300,
+    priceOptions: [
+      { id: "10-bills", label: "10 Bills", price: 300 },
+      { id: "20-bills", label: "20 Bills", price: 400 },
+      { id: "50-bills", label: "50 Bills", price: 500 },
+      { id: "100-bills", label: "100 Bills", price: 850 },
+    ],
+    stock: 20,
+    tag: "MONEY BOUQUET · ROUND",
+    art: "gift",
+    image: "https://i.pinimg.com/1200x/dd/ea/90/ddea905445439546a7c8af88f7a5049e.jpg",
+    images: [
+      "https://i.pinimg.com/1200x/dd/ea/90/ddea905445439546a7c8af88f7a5049e.jpg",
+      "https://i.pinimg.com/1200x/38/b2/4a/38b24a051c7edb5e277aa99c97a9bc3e.jpg",
+      "https://i.pinimg.com/736x/55/48/52/55485210c9c6c284790b0ab6475e824e.jpg",
+      "https://i.pinimg.com/736x/32/bb/0a/32bb0af19b1e107159f66b1d6616d077.jpg",
+    ],
+    collection: "gift-sets",
+    style: "round-bouquet",
+    featured: false,
+  },
+  {
+    id: "satin-layered-money-bouquet",
+    name: "Satin Layered Style Money Bouquet",
+    description: "A layered satin ribbon bouquet with your chosen number of bills.",
+    material: "Satin Ribbon",
+    price: 250,
+    priceOptions: [
+      { id: "10-bills", label: "10 Bills", price: 250 },
+      { id: "20-bills", label: "20 Bills", price: 350 },
+      { id: "50-bills", label: "50 Bills", price: 450 },
+      { id: "100-bills", label: "100 Bills", price: 750 },
+    ],
+    stock: 20,
+    tag: "MONEY BOUQUET · LAYERED",
+    art: "gift",
+    image: "https://i.pinimg.com/1200x/cb/de/8b/cbde8bcc26d5e7c3630cac9056e699fb.jpg",
+    images: [
+      "https://i.pinimg.com/1200x/cb/de/8b/cbde8bcc26d5e7c3630cac9056e699fb.jpg",
+      "https://i.pinimg.com/736x/70/4f/48/704f48af9e28fe376372c8f89899cc8c.jpg",
+      "https://i.pinimg.com/736x/4d/5a/03/4d5a03d3ed9af468a3a207ebf6a7aa30.jpg",
+    ],
+    collection: "gift-sets",
+    style: "layered-style",
+    featured: false,
+  },
 ];
 
 const collections = {
@@ -695,6 +746,29 @@ function formatPrice(amount) {
   }).format(amount);
 }
 
+function getProductOption(product, optionId) {
+  return product.priceOptions?.find((option) => option.id === optionId);
+}
+
+function getProductPrice(product, optionId) {
+  return getProductOption(product, optionId)?.price ?? product.price;
+}
+
+function getProductCartQuantity(cart, productId) {
+  return cart.reduce((total, item) =>
+    item.type !== "custom" && item.id === productId ? total + item.quantity : total, 0);
+}
+
+function getCartStockIssues(cart) {
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const quantities = new Map();
+  for (const item of cart) {
+    if (item.type === "custom") continue;
+    quantities.set(item.id, (quantities.get(item.id) || 0) + item.quantity);
+  }
+  return [...quantities].filter(([id, quantity]) => quantity > (productById.get(id)?.stock ?? 0));
+}
+
 function productIllustration(style, title) {
   const flowerColors = {
     rose: ["#d88991", "#f0d7ae", "#c5a1aa"],
@@ -749,7 +823,11 @@ function readCart() {
               item.customization.flowerType,
               item.customization.flowerCount,
             ))
-        : products.some((product) => product.id === item.id)),
+        : products.some((product) =>
+          product.id === item.id &&
+          (Array.isArray(product.priceOptions)
+            ? product.priceOptions.some((option) => option.id === item.optionId)
+            : item.optionId === undefined))),
     );
   } catch (error) {
     showToast("We couldn’t read your saved cart. Try clearing site data and adding your blooms again.", true);
@@ -792,13 +870,10 @@ function renderCart() {
 
   const cart = readCart();
   const productById = new Map(products.map((product) => [product.id, product]));
-  const stockIssues = cart.filter((item) => {
-    const product = productById.get(item.id);
-    return product && item.quantity > product.stock;
-  });
+  const stockIssues = getCartStockIssues(cart);
   const subtotal = cart.reduce((total, item) => {
     const product = productById.get(item.id);
-    return total + (item.type === "custom" ? item.price : product.price) * item.quantity;
+    return total + (item.type === "custom" ? item.price : getProductPrice(product, item.optionId)) * item.quantity;
   }, 0);
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
@@ -836,7 +911,7 @@ function renderCart() {
       ].filter(Boolean).join("<br>");
 
       return `
-        <article class="cart-item" data-cart-id="${escapeHtml(item.id)}">
+        <article class="cart-item" data-cart-id="${escapeHtml(item.id)}" data-cart-option="">
           <div class="cart-item-art custom-cart-art" aria-hidden="true">✿</div>
           <div class="cart-item-description">
             <span class="cart-item-category">MADE TO ORDER · CUSTOM</span>
@@ -846,25 +921,28 @@ function renderCart() {
           </div>
           <div class="cart-item-controls">
             <div class="quantity-control" aria-label="Quantity controls for ${escapeHtml(item.name)}">
-              <button type="button" data-cart-action="decrease" data-cart-id="${escapeHtml(item.id)}" ${item.quantity <= 1 ? "disabled" : ""} aria-label="Decrease quantity">−</button>
+              <button type="button" data-cart-action="decrease" data-cart-id="${escapeHtml(item.id)}" data-cart-option="" ${item.quantity <= 1 ? "disabled" : ""} aria-label="Decrease quantity">−</button>
               <span aria-live="polite">${item.quantity}</span>
-              <button type="button" data-cart-action="increase" data-cart-id="${escapeHtml(item.id)}" ${item.quantity >= Number.MAX_SAFE_INTEGER ? "disabled" : ""} aria-label="Increase quantity">+</button>
+              <button type="button" data-cart-action="increase" data-cart-id="${escapeHtml(item.id)}" data-cart-option="" ${item.quantity >= Number.MAX_SAFE_INTEGER ? "disabled" : ""} aria-label="Increase quantity">+</button>
             </div>
             <span class="cart-line-price">${formatPrice(item.price * item.quantity)}</span>
-            <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${escapeHtml(item.id)}">Remove</button>
+            <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${escapeHtml(item.id)}" data-cart-option="">Remove</button>
           </div>
         </article>
       `;
     }
 
     const product = productById.get(item.id);
-    const exceedsStock = item.quantity > product.stock;
+    const option = getProductOption(product, item.optionId);
+    const productQuantity = getProductCartQuantity(cart, item.id);
+    const exceedsStock = productQuantity > product.stock;
     const productImage = product.image
       ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async">`
       : productIllustration(product.art, product.name);
-    const productDetails = [product.colors, product.size].filter(Boolean).map(escapeHtml).join("<br>");
+    const productDetails = [option?.label, product.colors, product.size].filter(Boolean).map(escapeHtml).join("<br>");
+    const cartOption = escapeHtml(item.optionId || "");
     return `
-      <article class="cart-item" data-cart-id="${escapeHtml(item.id)}">
+      <article class="cart-item" data-cart-id="${escapeHtml(item.id)}" data-cart-option="${cartOption}">
         <div class="cart-item-art">${productImage}</div>
         <div class="cart-item-description">
           <span class="cart-item-category">${escapeHtml(product.material)}</span>
@@ -874,12 +952,12 @@ function renderCart() {
         </div>
         <div class="cart-item-controls">
           <div class="quantity-control" aria-label="Quantity controls for ${escapeHtml(product.name)}">
-            <button type="button" data-cart-action="decrease" data-cart-id="${escapeHtml(item.id)}" ${item.quantity <= 1 ? "disabled" : ""} aria-label="Decrease quantity">−</button>
+            <button type="button" data-cart-action="decrease" data-cart-id="${escapeHtml(item.id)}" data-cart-option="${cartOption}" ${item.quantity <= 1 ? "disabled" : ""} aria-label="Decrease quantity">−</button>
             <span aria-live="polite">${item.quantity}</span>
-            <button type="button" data-cart-action="increase" data-cart-id="${escapeHtml(item.id)}" ${item.quantity >= product.stock ? "disabled" : ""} aria-label="Increase quantity">+</button>
+            <button type="button" data-cart-action="increase" data-cart-id="${escapeHtml(item.id)}" data-cart-option="${cartOption}" ${productQuantity >= product.stock ? "disabled" : ""} aria-label="Increase quantity">+</button>
           </div>
-          <span class="cart-line-price">${formatPrice(product.price * item.quantity)}</span>
-          <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${escapeHtml(item.id)}">Remove</button>
+          <span class="cart-line-price">${formatPrice(getProductPrice(product, item.optionId) * item.quantity)}</span>
+          <button type="button" class="remove-item" data-cart-action="remove" data-cart-id="${escapeHtml(item.id)}" data-cart-option="${cartOption}">Remove</button>
         </div>
       </article>
     `;
@@ -895,28 +973,50 @@ function showToast(message, isError = false) {
 }
 
 function productCardMarkup(product) {
-  const image = product.image
-    ? `<img class="product-photo" src="${product.image}" alt="${product.name}" loading="lazy" decoding="async">`
+  const images = product.images?.length ? product.images : product.image ? [product.image] : [];
+  const image = images.length
+    ? `<img class="product-photo" data-product-gallery-image src="${escapeHtml(images[0])}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async">`
     : productIllustration(product.art, product.name);
+  const gallery = images.length > 1
+    ? `<div class="product-gallery-thumbnails" role="group" aria-label="Photos of ${escapeHtml(product.name)}">
+        ${images.map((imageUrl, index) => `
+          <button type="button" data-gallery-image="${escapeHtml(imageUrl)}" data-gallery-alt="${escapeHtml(`${product.name}, photo ${index + 1}`)}" aria-label="View photo ${index + 1} of ${escapeHtml(product.name)}" aria-pressed="${index === 0}">
+            <img src="${escapeHtml(imageUrl)}" alt="" loading="lazy" decoding="async">
+          </button>
+        `).join("")}
+      </div>`
+    : "";
   const details = [
     product.colors && `Colors: ${product.colors}`,
     product.size && `Size: ${product.size}`,
   ].filter(Boolean).join("<br>");
+  const priceOptions = product.priceOptions?.length
+    ? `<div class="product-option">
+        <label for="price-option-${escapeHtml(product.id)}">Insert how many bills</label>
+        <select id="price-option-${escapeHtml(product.id)}" data-product-option>
+          ${product.priceOptions.map((option) => `
+            <option value="${escapeHtml(option.id)}">${escapeHtml(option.label)} — ${formatPrice(option.price)}</option>
+          `).join("")}
+        </select>
+      </div>`
+    : "";
 
   return `
     <article class="product-card">
       <div class="product-image">
-        <span class="product-tag">${product.tag}</span>
+        <span class="product-tag">${escapeHtml(product.tag)}</span>
         ${image}
+        ${gallery}
       </div>
       <div class="product-info">
-        <div class="product-meta"><span>${product.material}</span><span>${product.stock} in stock</span></div>
-        <h3>${product.name}</h3>
-        <p class="product-description">${product.description}</p>
+        <div class="product-meta"><span>${escapeHtml(product.material)}</span><span>${product.stock} in stock</span></div>
+        <h3>${escapeHtml(product.name)}</h3>
+        <p class="product-description">${escapeHtml(product.description)}</p>
         ${details ? `<p class="product-detail">${details}</p>` : ""}
+        ${priceOptions}
         <div class="product-buy">
-          <span class="product-price">${formatPrice(product.price)}</span>
-          <button class="add-button" type="button" data-product-id="${product.id}" ${product.stock === 0 ? "disabled" : ""} aria-label="Add ${product.name} to cart">
+          <span class="product-price" data-product-price>${product.priceOptions?.length ? "From " : ""}${formatPrice(product.price)}</span>
+          <button class="add-button" type="button" data-product-id="${escapeHtml(product.id)}" ${product.stock === 0 ? "disabled" : ""} aria-label="Add ${escapeHtml(product.name)} to cart">
             ${product.stock === 0 ? "Sold out" : "Add to cart"} <span aria-hidden="true">${product.stock === 0 ? "" : "+"}</span>
           </button>
         </div>
@@ -963,7 +1063,7 @@ function renderProducts() {
         .map(([slug, value]) => [slug, value.title.replace(/\.$/, "")]),
     ].map(([slug, label]) => `
       <a class="filter-chip${slug === selectedCollection ? " is-active" : ""}"
-        href="shop.html${slug === "all" ? "?v=collections-v1" : `?collection=${slug}&v=collections-v1`}"
+        href="shop.html${slug === "all" ? "?v=money-bouquets-v1" : `?collection=${slug}&v=money-bouquets-v1`}"
         ${slug === selectedCollection ? 'aria-current="page"' : ""}>${label}</a>
     `).join("");
   }
@@ -974,7 +1074,7 @@ function renderProducts() {
 }
 
 function addProductToCart(event) {
-  const button = event.target.closest("[data-product-id]");
+  const button = event.target.closest(".add-button[data-product-id]");
   if (!button) return;
 
   const product = products.find((item) => item.id === button.dataset.productId);
@@ -983,21 +1083,61 @@ function addProductToCart(event) {
     return;
   }
 
+  const productCard = button.closest(".product-card");
+  const optionId = product.priceOptions?.length
+    ? productCard.querySelector("[data-product-option]")?.value
+    : undefined;
+  if (product.priceOptions?.length && !getProductOption(product, optionId)) {
+    showToast("Choose a valid bill count before adding this bouquet.", true);
+    return;
+  }
+
   const cart = readCart();
-  const cartItem = cart.find((item) => item.id === product.id);
-  if ((cartItem?.quantity || 0) >= product.stock) {
+  const cartItem = cart.find((item) => item.id === product.id && item.optionId === optionId);
+  if (getProductCartQuantity(cart, product.id) >= product.stock) {
     showToast(`Only ${product.stock} ${product.stock === 1 ? "bouquet is" : "bouquets are"} available.`, true);
     return;
   }
 
   if (cartItem) cartItem.quantity += 1;
-  else cart.push({ id: product.id, quantity: 1 });
+  else cart.push({ id: product.id, ...(optionId ? { optionId } : {}), quantity: 1 });
   if (!saveCart(cart)) return;
-  showToast(`${product.name} added to your cart.`);
+  const selectedOption = getProductOption(product, optionId);
+  showToast(`${product.name}${selectedOption ? ` (${selectedOption.label})` : ""} added to your cart.`);
 }
 
-if (productGrid) productGrid.addEventListener("click", addProductToCart);
-if (styleSections) styleSections.addEventListener("click", addProductToCart);
+function handleProductCardClick(event) {
+  const galleryButton = event.target.closest("[data-gallery-image]");
+  if (galleryButton) {
+    const card = galleryButton.closest(".product-card");
+    const mainImage = card.querySelector("[data-product-gallery-image]");
+    mainImage.src = galleryButton.dataset.galleryImage;
+    mainImage.alt = galleryButton.dataset.galleryAlt;
+    card.querySelectorAll("[data-gallery-image]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === galleryButton));
+    });
+    return;
+  }
+  addProductToCart(event);
+}
+
+function handleProductOptionChange(event) {
+  const select = event.target.closest("[data-product-option]");
+  if (!select) return;
+  const productCard = select.closest(".product-card");
+  const product = products.find((item) => item.id === productCard.querySelector("[data-product-id]")?.dataset.productId);
+  const option = product && getProductOption(product, select.value);
+  if (option) productCard.querySelector("[data-product-price]").textContent = formatPrice(option.price);
+}
+
+if (productGrid) {
+  productGrid.addEventListener("click", handleProductCardClick);
+  productGrid.addEventListener("change", handleProductOptionChange);
+}
+if (styleSections) {
+  styleSections.addEventListener("click", handleProductCardClick);
+  styleSections.addEventListener("change", handleProductOptionChange);
+}
 
 const cartItems = document.querySelector("#cart-items");
 if (cartItems) {
@@ -1006,7 +1146,8 @@ if (cartItems) {
     if (!button) return;
 
     const cart = readCart();
-    const itemIndex = cart.findIndex((item) => item.id === button.dataset.cartId);
+    const itemIndex = cart.findIndex((item) =>
+      item.id === button.dataset.cartId && (item.optionId || "") === button.dataset.cartOption);
     if (itemIndex < 0) return;
     const item = cart[itemIndex];
     const action = button.dataset.cartAction;
@@ -1017,7 +1158,7 @@ if (cartItems) {
     } else if (action === "decrease" && item.quantity > 1) {
       item.quantity -= 1;
     } else if (action === "increase") {
-      if (product && item.quantity >= product.stock) {
+      if (product && getProductCartQuantity(cart, product.id) >= product.stock) {
         showToast(`Only ${product.stock} ${product.stock === 1 ? "bouquet is" : "bouquets are"} available.`, true);
         return;
       }
@@ -1246,13 +1387,10 @@ function renderCheckout() {
 
   const cart = readCart();
   const productById = new Map(products.map((product) => [product.id, product]));
-  const stockIssues = cart.filter((item) => {
-    const product = productById.get(item.id);
-    return product && item.quantity > product.stock;
-  });
+  const stockIssues = getCartStockIssues(cart);
   const subtotal = cart.reduce((total, item) => {
     const product = productById.get(item.id);
-    return total + (item.type === "custom" ? item.price : product.price) * item.quantity;
+    return total + (item.type === "custom" ? item.price : getProductPrice(product, item.optionId)) * item.quantity;
   }, 0);
   const itemsContainer = document.querySelector("#checkout-items");
   const deliveryZone = document.querySelector("#delivery-zone");
@@ -1277,7 +1415,8 @@ function renderCheckout() {
     ? cart.map((item) => {
       const product = productById.get(item.id);
       const name = item.type === "custom" ? item.name : product.name;
-      const unitPrice = item.type === "custom" ? item.price : product.price;
+      const option = item.type === "custom" ? null : getProductOption(product, item.optionId);
+      const unitPrice = item.type === "custom" ? item.price : getProductPrice(product, item.optionId);
       const description = item.type === "custom"
         ? [
           `Stems: ${escapeHtml(customStemDescription(item.customization))}`,
@@ -1288,7 +1427,7 @@ function renderCheckout() {
           item.customization.message ? `Note: ${escapeHtml(item.customization.message)}` : "",
           item.customization.specialInstructions ? `Instructions: ${escapeHtml(item.customization.specialInstructions)}` : "",
         ].filter(Boolean).join(" · ")
-        : [product.material, product.size].filter(Boolean).map(escapeHtml).join(" · ");
+        : [product.material, option?.label, product.size].filter(Boolean).map(escapeHtml).join(" · ");
       return `
         <div class="checkout-item">
           <div><strong>${escapeHtml(name)}</strong><small>${description}</small><small>Qty ${item.quantity}</small></div>
@@ -1354,11 +1493,7 @@ if (checkoutForm) {
     if (!checkoutForm.reportValidity()) return;
 
     const cart = readCart();
-    const productById = new Map(products.map((product) => [product.id, product]));
-    const stockIssue = cart.some((item) => {
-      const product = productById.get(item.id);
-      return product && item.quantity > product.stock;
-    });
+    const stockIssue = getCartStockIssues(cart).length > 0;
     if (!cart.length || stockIssue) {
       renderCheckout();
       showToast("Add available flowers and check your quantities before continuing.", true);
@@ -1388,7 +1523,12 @@ if (checkoutForm) {
       paymentMethod: formData.get("paymentMethod"),
       items: cart.map((item) => item.type === "custom"
         ? { type: "custom", quantity: item.quantity, customization: item.customization }
-        : { type: "product", productId: item.id, quantity: item.quantity }),
+        : {
+          type: "product",
+          productId: item.id,
+          ...(item.optionId ? { variantId: item.optionId } : {}),
+          quantity: item.quantity,
+        }),
     };
 
     const placeOrderButton = document.querySelector("#place-order-button");

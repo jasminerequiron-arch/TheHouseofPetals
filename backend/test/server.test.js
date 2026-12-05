@@ -20,7 +20,7 @@ function runCobolRequest(t, lines) {
 }
 
 async function startTestServer(t, options = {}) {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "petal-house-api-test-"));
+  const dataDir = options.dataDir || fs.mkdtempSync(path.join(os.tmpdir(), "petal-house-api-test-"));
   const server = createApp({
     ...options,
     dataDir,
@@ -109,9 +109,21 @@ test("product catalog is public to read and admin writes require authentication"
   const catalogResponse = await fetch(`${baseUrl}/api/products`);
   const catalog = await catalogResponse.json();
   assert.equal(catalogResponse.status, 200);
-  assert.equal(catalog.products.length, 42);
+  assert.equal(catalog.products.length, 44);
   assert.equal(catalog.products.filter((product) => product.category === "satin-ribbon").length, 19);
   assert.equal(catalog.products.filter((product) => product.category === "fuzzy-wire").length, 23);
+  const expectedMoneyBouquets = new Map([
+    ["satin-round-money-bouquet", [20, [300, 400, 500, 850], 4]],
+    ["satin-layered-money-bouquet", [20, [250, 350, 450, 750], 3]],
+  ]);
+  for (const [id, [stock, prices, imageCount]] of expectedMoneyBouquets) {
+    const product = catalog.products.find((entry) => entry.id === id);
+    assert.ok(product, `Expected ${id} in the catalog.`);
+    assert.equal(product.category, "gift-sets");
+    assert.equal(product.stock, stock);
+    assert.deepEqual(product.priceOptions.map((option) => option.price), prices);
+    assert.equal(product.images.length, imageCount);
+  }
   const removedProductIds = [
     "mini-bloom-set",
     "bloom-and-note-gift-set",
@@ -215,6 +227,32 @@ test("product catalog is public to read and admin writes require authentication"
   assert.equal((await unauthorizedResponse.json()).error, "admin_auth_required");
 });
 
+test("new money bouquets are added to an existing product store", async (t) => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "petal-house-existing-store-test-"));
+  const productSeed = JSON.parse(fs.readFileSync(path.join(__dirname, "../product-seed.json"), "utf8"))
+    .filter((product) => !product.id.includes("money-bouquet"));
+  const inventory = JSON.parse(fs.readFileSync(path.join(__dirname, "../inventory-seed.json"), "utf8"));
+  delete inventory["satin-round-money-bouquet"];
+  delete inventory["satin-layered-money-bouquet"];
+  fs.writeFileSync(path.join(dataDir, "store.json"), JSON.stringify({
+    version: 1,
+    inventory,
+    products: productSeed.map((product) => ({ ...product, stock: inventory[product.id] })),
+    orders: [],
+  }));
+  const { baseUrl } = await startTestServer(t, { dataDir });
+  const response = await fetch(`${baseUrl}/api/products`);
+  const catalog = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.ok(catalog.products.some((product) => product.id === "satin-round-money-bouquet"));
+  assert.ok(catalog.products.some((product) => product.id === "satin-layered-money-bouquet"));
+
+  const updatedStore = JSON.parse(fs.readFileSync(path.join(dataDir, "store.json"), "utf8"));
+  assert.equal(updatedStore.inventory["satin-round-money-bouquet"], 20);
+  assert.equal(updatedStore.inventory["satin-layered-money-bouquet"], 20);
+});
+
 test("layered Satin Ribbon products use catalog prices and stock at checkout", async (t) => {
   const { baseUrl } = await startTestServer(t);
   const response = await postOrder(baseUrl, orderBody({
@@ -277,6 +315,49 @@ test("round Fuzzy Wire products use catalog prices and stock at checkout", async
   const inventoryResponse = await fetch(`${baseUrl}/api/inventory`);
   const { inventory } = await inventoryResponse.json();
   assert.equal(inventory["lil-daisies"], 1);
+});
+
+test("money bouquet bill-count options use server prices and shared product stock", async (t) => {
+  const { baseUrl } = await startTestServer(t);
+  const response = await postOrder(baseUrl, orderBody({
+    items: [
+      { type: "product", productId: "satin-round-money-bouquet", variantId: "10-bills", quantity: 1 },
+      {
+        type: "product",
+        productId: "satin-round-money-bouquet",
+        variantId: "100-bills",
+        price: 1,
+        quantity: 1,
+      },
+      { type: "product", productId: "satin-layered-money-bouquet", variantId: "100-bills", quantity: 1 },
+    ],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.equal(result.subtotal, 1900);
+  assert.equal(result.total, 2020);
+
+  const inventoryResponse = await fetch(`${baseUrl}/api/inventory`);
+  const { inventory } = await inventoryResponse.json();
+  assert.equal(inventory["satin-round-money-bouquet"], 18);
+  assert.equal(inventory["satin-layered-money-bouquet"], 19);
+});
+
+test("money bouquet checkout rejects unknown bill-count options", async (t) => {
+  const { baseUrl } = await startTestServer(t);
+  const response = await postOrder(baseUrl, orderBody({
+    items: [{
+      type: "product",
+      productId: "satin-round-money-bouquet",
+      variantId: "5-bills",
+      quantity: 1,
+    }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(result.error, "invalid_order");
 });
 
 test("admin product writes stay disabled until credentials are configured", async (t) => {

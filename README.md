@@ -56,6 +56,8 @@ Configure `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the API host's environment be
 
 COBOL now calculates product line totals using the price looked up from the backend catalog. The browser does not supply the trusted price, and COBOL still checks stock and returns updated inventory. Product price changes therefore do not require editing a COBOL price list.
 
+Products with selectable prices, such as money bouquets by bill count, use `priceOptions` in `backend/product-seed.json` and a matching display entry in `js/main.js`. The product's `price` is its lowest option; checkout validates the chosen option against the backend catalog and charges its server-side price.
+
 The admin page and customer-storefront catalog connection have not been added yet. The current Shop All view continues to use its original JavaScript catalog until that frontend step is completed.
 
 ## 4. Set prices and delivery rates before launch

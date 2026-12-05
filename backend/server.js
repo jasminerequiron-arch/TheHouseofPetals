@@ -177,10 +177,22 @@ function readStore(dataDir) {
       /^[a-z0-9-]{1,40}$/.test(productId) && Number.isSafeInteger(stock) && stock >= 0,
     );
   if (!validInventory) throw new Error("The order store has an invalid inventory or order format.");
+  let catalogChanged = !Array.isArray(store.products);
   if (!Array.isArray(store.products)) {
-    store.products = createSeedProducts(store.inventory);
-    writeStore(dataDir, store);
+    store.products = [];
   }
+  const productIdsFromStore = new Set(store.products
+    .filter((product) => product && typeof product.id === "string")
+    .map((product) => product.id));
+  for (const product of PRODUCT_SEED) {
+    if (productIdsFromStore.has(product.id)) continue;
+    const stock = store.inventory[product.id] ?? INVENTORY_SEED[product.id] ?? product.stock;
+    store.inventory[product.id] = stock;
+    store.products.push({ ...product, stock });
+    productIdsFromStore.add(product.id);
+    catalogChanged = true;
+  }
+  if (catalogChanged) writeStore(dataDir, store);
   const productIds = new Set();
   const validProducts = store.products.length <= 1000 && store.products.every((product) =>
     product &&
@@ -199,7 +211,32 @@ function readStore(dataDir) {
     product.stock >= 0 &&
     product.stock <= 99999 &&
     store.inventory[product.id] === product.stock &&
-    (product.image === null || typeof product.image === "string"),
+    (product.image === null || typeof product.image === "string") &&
+    (!Object.hasOwn(product, "priceOptions") || (
+      Array.isArray(product.priceOptions) &&
+      product.priceOptions.length > 0 &&
+      product.priceOptions.length <= 20 &&
+      product.priceOptions.every((option) =>
+        option &&
+        typeof option === "object" &&
+        /^[a-z0-9-]{1,40}$/.test(option.id) &&
+        typeof option.label === "string" &&
+        option.label.length > 0 &&
+        option.label.length <= 50 &&
+        Number.isSafeInteger(option.price) &&
+        option.price > 0 &&
+        option.price <= PRODUCT_PRICE_MAX,
+      ) &&
+      new Set(product.priceOptions.map((option) => option.id)).size === product.priceOptions.length &&
+      product.price === Math.min(...product.priceOptions.map((option) => option.price))
+    )) &&
+    (!Object.hasOwn(product, "images") || (
+      Array.isArray(product.images) &&
+      product.images.length > 0 &&
+      product.images.length <= 8 &&
+      product.images.every((image) => typeof image === "string" && /^https:\/\/\S{1,2040}$/.test(image)) &&
+      product.images[0] === product.image
+    )),
   );
   if (!validProducts) throw new Error("The order store has an invalid product catalog.");
   return store;
@@ -443,6 +480,7 @@ function normalizeCheckout(body, inventory, products) {
   }
 
   const productQuantities = new Map();
+  const productItems = [];
   const customItems = [];
   for (const item of body.items) {
     if (!item || typeof item !== "object" || Array.isArray(item)) {
@@ -456,12 +494,33 @@ function normalizeCheckout(body, inventory, products) {
       if (typeof item.productId !== "string" || !/^[a-z0-9-]{1,40}$/.test(item.productId)) {
         throw new APIError(400, "invalid_order", "A product identifier is invalid.");
       }
-      if (!products.some((product) => product.id === item.productId)) {
+      const product = products.find((entry) => entry.id === item.productId);
+      if (!product) {
         throw new APIError(400, "invalid_order", "A product in this order is not available.");
       }
+      let variantId;
+      if (Array.isArray(product.priceOptions)) {
+        if (typeof item.variantId !== "string" ||
+            !product.priceOptions.some((option) => option.id === item.variantId)) {
+          throw new APIError(400, "invalid_order", "Choose a valid bill count for this bouquet.");
+        }
+        variantId = item.variantId;
+      } else if (item.variantId !== undefined) {
+        throw new APIError(400, "invalid_order", "This product does not have selectable price options.");
+      }
+
       const quantity = (productQuantities.get(item.productId) || 0) + item.quantity;
       if (quantity > 99) throw new APIError(400, "invalid_order", "The requested product quantity is too large.");
       productQuantities.set(item.productId, quantity);
+      const existingLine = productItems.find((line) =>
+        line.productId === item.productId && line.variantId === variantId);
+      if (existingLine) existingLine.quantity += item.quantity;
+      else productItems.push({
+        type: "product",
+        productId: item.productId,
+        ...(variantId ? { variantId } : {}),
+        quantity: item.quantity,
+      });
       continue;
     }
 
@@ -539,7 +598,7 @@ function normalizeCheckout(body, inventory, products) {
   }
 
   const items = [
-    ...[...productQuantities].map(([productId, quantity]) => ({ type: "product", productId, quantity })),
+    ...productItems,
     ...customItems,
   ];
   return {
@@ -572,6 +631,12 @@ function cobolInputFor(order, inventory, products) {
     if (item.type === "product") {
       const product = products.find((entry) => entry.id === item.productId);
       if (!product) throw new APIError(400, "invalid_order", "A product in this order is not available.");
+      const selectedOption = item.variantId
+        ? product.priceOptions?.find((option) => option.id === item.variantId)
+        : null;
+      if (item.variantId && !selectedOption) {
+        throw new APIError(400, "invalid_order", "A selected product price option is not available.");
+      }
       const available = inventory[item.productId] || 0;
       lines.push([
         "ITEM",
@@ -579,7 +644,7 @@ function cobolInputFor(order, inventory, products) {
         item.productId,
         String(item.quantity).padStart(4, "0"),
         String(available).padStart(5, "0"),
-        String(product.price).padStart(8, "0"),
+        String(selectedOption?.price ?? product.price).padStart(8, "0"),
       ].join("|"));
       continue;
     }

@@ -418,5 +418,48 @@
     "price": 1999,
     "stock": 1,
     "image": "https://i.pinimg.com/1200x/fd/d5/e5/fdd5e58be7e4f0b58222acea22663c98.jpg"
+  },
+  {
+    "id": "satin-round-money-bouquet",
+    "name": "Satin Round Money Bouquet",
+    "description": "A round satin ribbon bouquet with your chosen number of bills.",
+    "category": "gift-sets",
+    "material": "Satin Ribbon",
+    "price": 300,
+    "priceOptions": [
+      { "id": "10-bills", "label": "10 Bills", "price": 300 },
+      { "id": "20-bills", "label": "20 Bills", "price": 400 },
+      { "id": "50-bills", "label": "50 Bills", "price": 500 },
+      { "id": "100-bills", "label": "100 Bills", "price": 850 }
+    ],
+    "stock": 20,
+    "image": "https://i.pinimg.com/1200x/dd/ea/90/ddea905445439546a7c8af88f7a5049e.jpg",
+    "images": [
+      "https://i.pinimg.com/1200x/dd/ea/90/ddea905445439546a7c8af88f7a5049e.jpg",
+      "https://i.pinimg.com/1200x/38/b2/4a/38b24a051c7edb5e277aa99c97a9bc3e.jpg",
+      "https://i.pinimg.com/736x/55/48/52/55485210c9c6c284790b0ab6475e824e.jpg",
+      "https://i.pinimg.com/736x/32/bb/0a/32bb0af19b1e107159f66b1d6616d077.jpg"
+    ]
+  },
+  {
+    "id": "satin-layered-money-bouquet",
+    "name": "Satin Layered Style Money Bouquet",
+    "description": "A layered satin ribbon bouquet with your chosen number of bills.",
+    "category": "gift-sets",
+    "material": "Satin Ribbon",
+    "price": 250,
+    "priceOptions": [
+      { "id": "10-bills", "label": "10 Bills", "price": 250 },
+      { "id": "20-bills", "label": "20 Bills", "price": 350 },
+      { "id": "50-bills", "label": "50 Bills", "price": 450 },
+      { "id": "100-bills", "label": "100 Bills", "price": 750 }
+    ],
+    "stock": 20,
+    "image": "https://i.pinimg.com/1200x/cb/de/8b/cbde8bcc26d5e7c3630cac9056e699fb.jpg",
+    "images": [
+      "https://i.pinimg.com/1200x/cb/de/8b/cbde8bcc26d5e7c3630cac9056e699fb.jpg",
+      "https://i.pinimg.com/736x/70/4f/48/704f48af9e28fe376372c8f89899cc8c.jpg",
+      "https://i.pinimg.com/736x/4d/5a/03/4d5a03d3ed9af468a3a207ebf6a7aa30.jpg"
+    ]
   }
 ]
