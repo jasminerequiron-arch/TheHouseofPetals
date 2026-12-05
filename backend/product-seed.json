@@ -1,0 +1,402 @@
+[
+  {
+    "id": "pink-fairy",
+    "name": "Pink Fairy",
+    "description": "A layered pink satin ribbon bouquet, handmade to last.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 699,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/ef/8f/94/ef8f94a6dd0049425184f2dc5b4a4a51.jpg"
+  },
+  {
+    "id": "lovely-lily",
+    "name": "Lovely Lily",
+    "description": "A graceful lily-inspired bouquet in layered satin ribbon.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 499,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/f9/ed/5f/f9ed5fea14654a1c0853f02bceabf61b.jpg"
+  },
+  {
+    "id": "flawless-white",
+    "name": "Flawless White",
+    "description": "A timeless white satin ribbon bouquet with layered blooms.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 759,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/cf/9b/66/cf9b66d06d251f5bcaeba71c010ffb71.jpg"
+  },
+  {
+    "id": "rosey",
+    "name": "Rosey",
+    "description": "A rosy satin ribbon bouquet, carefully layered by hand.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/f6/10/c0/f610c01e1c8aca59db0b3576211e64f3.jpg"
+  },
+  {
+    "id": "wine",
+    "name": "Wine",
+    "description": "A rich-toned satin ribbon bouquet with layered petals.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/bc/9a/40/bc9a40089fd1b1936a540ceb171b65b7.jpg"
+  },
+  {
+    "id": "royal",
+    "name": "Royal",
+    "description": "A regal satin ribbon bouquet, shaped in a layered style.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 399,
+    "stock": 6,
+    "image": "https://i.pinimg.com/736x/29/47/2e/29472eef2e225b2fd30e4f334bc57109.jpg"
+  },
+  {
+    "id": "pinky-rose",
+    "name": "Pinky Rose",
+    "description": "A pink rose-inspired satin ribbon bouquet with layered petals.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/32/f0/00/32f0007d9f633232d785d7374c20ee9c.jpg"
+  },
+  {
+    "id": "ethernal",
+    "name": "Ethernal",
+    "description": "A classic round satin ribbon bouquet, handcrafted to last.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 949,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/fa/b9/50/fab950029e21d90923c4db71ac96a640.jpg"
+  },
+  {
+    "id": "pastel-bluey",
+    "name": "Pastel Bluey",
+    "description": "A pastel satin ribbon bouquet with a softly rounded shape.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 949,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/48/55/48/4855487ce54a5e09b70f2cee9f145170.jpg"
+  },
+  {
+    "id": "pitched-purple",
+    "name": "Pitched Purple",
+    "description": "A purple-toned satin ribbon bouquet, arranged in a round style.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 949,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/5b/2c/cf/5b2ccf99fad6b510bbed3231b4118805.jpg"
+  },
+  {
+    "id": "collabs",
+    "name": "Collabs",
+    "description": "A round satin ribbon bouquet, carefully arranged by hand.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 949,
+    "stock": 1,
+    "image": "https://i.pinimg.com/736x/65/ac/a3/65aca3bf5c3a3a59e22afb90460c7f11.jpg"
+  },
+  {
+    "id": "matcha",
+    "name": "Matcha",
+    "description": "A round satin ribbon bouquet, handcrafted in a fresh style.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 949,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/8c/93/f5/8c93f5699d8e459b1a8d8bd29adf488b.jpg"
+  },
+  {
+    "id": "overload-beige",
+    "name": "Overload Beige",
+    "description": "A full round satin ribbon bouquet in a soft neutral style.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1999,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/4c/54/e7/4c54e790890cd2da5dc5ee4f56fefd19.jpg"
+  },
+  {
+    "id": "whitey-blue",
+    "name": "Whitey Blue",
+    "description": "A statement round satin ribbon bouquet, handmade to last.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1999,
+    "stock": 2,
+    "image": "https://i.pinimg.com/1200x/3b/2d/63/3b2d63d0e211c35b1996bb5ecd8d3fa9.jpg"
+  },
+  {
+    "id": "dahly-pink",
+    "name": "Dahly Pink",
+    "description": "A pink-toned round satin ribbon bouquet, handmade with care.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 899,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/d8/66/ee/d866eec7684c61ab4eea112b533d3407.jpg"
+  },
+  {
+    "id": "etheary-bloom",
+    "name": "Etheary Bloom",
+    "description": "A softly rounded satin ribbon bouquet, finished by hand.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1599,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/73/15/70/731570b9e3bc4c127372ab0be1e02a9b.jpg"
+  },
+  {
+    "id": "dior-bloom",
+    "name": "Dior Bloom",
+    "description": "An elegant round satin ribbon bouquet, handmade to last.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1599,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/a1/d9/35/a1d935006c9e684b0656a08e66304695.jpg"
+  },
+  {
+    "id": "fuzzy-pink",
+    "name": "Fuzzy Pink",
+    "description": "A soft pink fuzzy-wire bouquet, layered by hand.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1299,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/5d/88/6d/5d886de359d6ef14c50371af07546e15.jpg"
+  },
+  {
+    "id": "lilies",
+    "name": "Lilies",
+    "description": "A graceful fuzzy-wire lily bouquet with layered blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 999,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/a9/57/bf/a957bfc315fa57142ef06d4a5128beed.jpg"
+  },
+  {
+    "id": "ethernal-pink",
+    "name": "Ethernal Pink",
+    "description": "A pink fuzzy-wire bouquet arranged in a layered style.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 799,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/88/52/87/885287b42585c49f9b20079bf47287d8.jpg"
+  },
+  {
+    "id": "lilky",
+    "name": "Lilky",
+    "description": "A lovely fuzzy-wire bouquet with soft layered petals.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1199,
+    "stock": 1,
+    "image": "https://i.pinimg.com/736x/ee/6b/5e/ee6b5e5a88eb2da529afccf1d18bde5c.jpg"
+  },
+  {
+    "id": "tangle-ver",
+    "name": "Tangle Ver.",
+    "description": "A playful fuzzy-wire bouquet, carefully layered by hand.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1499,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/37/43/d0/3743d0fa5814bf72d6bf28bf48c226f3.jpg"
+  },
+  {
+    "id": "lily-in-pink",
+    "name": "Lily in Pink",
+    "description": "A pink fuzzy-wire lily bouquet with layered petals.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 499,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/03/80/35/038035cbcce35d33c5c64e8af932565d.jpg"
+  },
+  {
+    "id": "lily",
+    "name": "Lily",
+    "description": "A simple, sweet fuzzy-wire lily bouquet, handmade to last.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/1200x/67/5e/17/675e17728f62897fe87b7151cd015c5f.jpg"
+  },
+  {
+    "id": "sunnies",
+    "name": "Sunnies",
+    "description": "A bright fuzzy-wire bouquet with sunny layered blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/0f/fc/9a/0ffc9a5f4e2e610f62ae7039b24f48e1.jpg"
+  },
+  {
+    "id": "elegant-sun",
+    "name": "Elegant Sun",
+    "description": "An elegant sunny fuzzy-wire bouquet with layered petals.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 499,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/43/1d/50/431d50781bb3345993124ccf9e0a6122.jpg"
+  },
+  {
+    "id": "sunkissed-lips",
+    "name": "Sunkissed Lips",
+    "description": "A warm-toned fuzzy-wire bouquet, layered with care.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 799,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/bc/fd/a0/bcfda0237d0ead297b60af54e5a343be.jpg"
+  },
+  {
+    "id": "lippies",
+    "name": "Lippies",
+    "description": "A cheerful fuzzy-wire bouquet with soft layered blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 499,
+    "stock": 3,
+    "image": "https://i.pinimg.com/1200x/c0/a1/02/c0a102a67cf22a884a2c9e770564d6ba.jpg"
+  },
+  {
+    "id": "lovely-daisy",
+    "name": "Lovely Daisy",
+    "description": "A sweet daisy-inspired fuzzy-wire bouquet, layered by hand.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 399,
+    "stock": 5,
+    "image": "https://i.pinimg.com/736x/5a/5b/c2/5a5bc202a6de2a207bb781a7d54a5f9c.jpg"
+  },
+  {
+    "id": "floral-yellow",
+    "name": "Floral Yellow",
+    "description": "A sunny yellow fuzzy-wire bouquet with layered petals.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 699,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/3c/a0/b5/3ca0b52d223b981695d1974ed041a970.jpg"
+  },
+  {
+    "id": "lil-daisies",
+    "name": "Lil Daisies",
+    "description": "A round fuzzy-wire bouquet of little daisy blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 499,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/72/4e/44/724e440738883a85859c7d9dacbe811c.jpg"
+  },
+  {
+    "id": "lil-daisies-ver-2",
+    "name": "Lil Daisies Ver 2",
+    "description": "A second round take on the fuzzy-wire daisy bouquet.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 559,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/da/ff/93/daff93e85f4c2b86be7265ea7d3d99a4.jpg"
+  },
+  {
+    "id": "pinky-lily",
+    "name": "Pinky Lily",
+    "description": "A pink lily-inspired bouquet of fuzzy-wire blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 799,
+    "stock": 2,
+    "image": "https://i.pinimg.com/1200x/77/83/fa/7783faed04cd8a75d4b704ad3716835d.jpg"
+  },
+  {
+    "id": "bluey-lily",
+    "name": "Bluey Lily",
+    "description": "A blue-toned round fuzzy-wire lily bouquet.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 799,
+    "stock": 2,
+    "image": "https://i.pinimg.com/736x/b5/f0/d2/b5f0d2c2f31505828bb5743dc18d927a.jpg"
+  },
+  {
+    "id": "blueom",
+    "name": "Blueom",
+    "description": "A rounded fuzzy-wire bouquet in a soft blue palette.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 799,
+    "stock": 1,
+    "image": "https://i.pinimg.com/1200x/80/e7/42/80e74218a628446183878d988f4653e3.jpg"
+  },
+  {
+    "id": "gerberry",
+    "name": "Gerberry",
+    "description": "A round fuzzy-wire bouquet with cheerful gerbera-inspired blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 699,
+    "stock": 2,
+    "image": "https://i.pinimg.com/1200x/7a/58/9e/7a589e0d8fc3abf575bda5be1f6d007b.jpg"
+  },
+  {
+    "id": "flowerful",
+    "name": "Flowerful",
+    "description": "A full round bouquet of colorful fuzzy-wire flowers.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1299,
+    "stock": 1,
+    "image": "https://i.pinimg.com/736x/81/e3/67/81e367a5f90099b8d5af7a1b7b3da8ca.jpg"
+  },
+  {
+    "id": "overload-fuz",
+    "name": "Overload Fuz",
+    "description": "A statement round fuzzy-wire bouquet packed with blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1699,
+    "stock": 1,
+    "image": "https://i.pinimg.com/736x/63/8a/24/638a24e29121e07352d3c015fdd42d55.jpg"
+  },
+  {
+    "id": "sunned",
+    "name": "Sunned",
+    "description": "A sunny round fuzzy-wire bouquet, handmade with care.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 699,
+    "stock": 3,
+    "image": "https://i.pinimg.com/736x/35/16/6f/35166f33b05223f0a59104ba06313567.jpg"
+  },
+  {
+    "id": "mixed-flower",
+    "name": "Mixed Flower",
+    "description": "A round fuzzy-wire bouquet in a colorful mix of blooms.",
+    "category": "fuzzy-wire",
+    "material": "Fuzzy Wire",
+    "price": 1999,
+    "stock": 1,
+    "image": "https://i.pinimg.com/1200x/fd/d5/e5/fdd5e58be7e4f0b58222acea22663c98.jpg"
+  }
+]

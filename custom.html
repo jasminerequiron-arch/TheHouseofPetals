@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffaf7">
+    <meta name="description" content="Design a handmade bouquet with your favorite flower material, colors, wrapper, ribbon, and personal message.">
+    <title>Make a Custom Bouquet | The House of Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/config.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </head>
+  <body class="custom-page">
+    <div class="announcement-bar">A little love, wrapped by hand <span aria-hidden="true">✿</span> Thoughtful blooms, delivered across the Philippines</div>
+
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="The House of Petals home">
+        <span class="wordmark-icon" aria-hidden="true">✿</span>
+        <span>The House of Petals<small>HANDMADE WITH HEART</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="shop.html">Shop all</a>
+        <a href="custom.html" aria-current="page">Custom bouquets</a>
+        <a href="index.html#about">Our story</a>
+      </nav>
+      <a class="cart-link" href="cart.html" aria-label="Cart, 0 items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6M10 20a.8.8 0 1 1-1.6 0 .8.8 0 0 1 1.6 0Zm9 0a.8.8 0 1 1-1.6 0 .8.8 0 0 1 1.6 0Z"/></svg>
+        <span class="cart-label">Cart</span><span class="cart-count" aria-live="polite">0</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="custom-page-heading">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Make it yours</span></nav>
+        <p class="eyebrow">A little something, just for them</p>
+        <h1>Make a bouquet <em>your own.</em></h1>
+        <p>Pick the blooms, colors, and finishing touches. We’ll shape your keepsake by hand, one flower at a time.</p>
+      </section>
+
+      <section class="custom-builder section" id="customize">
+        <form class="custom-form" id="customization-form">
+          <fieldset class="builder-fieldset">
+            <legend><span>01</span> Choose your flower style</legend>
+            <p class="field-help">What would you like your blooms made from?</p>
+            <div class="style-options">
+              <label class="style-option">
+                <input type="radio" name="flowerType" value="satin" checked>
+                <span class="style-swatch satin-swatch" aria-hidden="true">✿</span>
+                <span><strong>Satin ribbon</strong><small>Soft, folded petals</small></span>
+              </label>
+              <label class="style-option">
+                <input type="radio" name="flowerType" value="fuzzy">
+                <span class="style-swatch fuzzy-swatch" aria-hidden="true">✿</span>
+                <span><strong>Fuzzy wire</strong><small>Playful, plush blooms</small></span>
+              </label>
+              <label class="style-option">
+                <input type="radio" name="flowerType" value="mixed">
+                <span class="style-swatch mixed-swatch" aria-hidden="true">✿</span>
+                <span><strong>A little of both</strong><small>A mixed-material bunch</small></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>02</span> Pick your flower colors</legend>
+            <p class="field-help">Choose one to three shades for your bouquet.</p>
+            <div class="color-options flower-colors">
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Blush" data-color="#dc9b9b" checked><span class="color-dot blush-dot"></span><span>Blush</span></label>
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Buttercream" data-color="#e7c888"><span class="color-dot butter-dot"></span><span>Buttercream</span></label>
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Lilac" data-color="#b9a2c2"><span class="color-dot lilac-dot"></span><span>Lilac</span></label>
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Sage" data-color="#92a68c"><span class="color-dot sage-dot"></span><span>Sage</span></label>
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Cream" data-color="#ead9bb"><span class="color-dot cream-dot"></span><span>Cream</span></label>
+              <label class="color-option"><input type="checkbox" name="flowerColors" value="Rose" data-color="#c97b88"><span class="color-dot rose-dot"></span><span>Rose</span></label>
+            </div>
+            <span class="field-error" id="flower-color-error" role="status"></span>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>03</span> How many flowers?</legend>
+            <p class="field-help">Choose between 3 and 12 handmade stems.</p>
+            <div class="flower-count-control">
+              <input id="flower-count" name="flowerCount" type="range" min="3" max="12" value="5">
+              <div><span>3 stems</span><output id="flower-count-output" for="flower-count">5 flowers</output><span>12 stems</span></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>04</span> Choose your wrapper</legend>
+            <p class="field-help">A soft little finish around your flowers.</p>
+            <div class="color-options finish-options">
+              <label class="color-option"><input type="radio" name="wrapperColor" value="Blush pink" data-color="#ecc8c1" checked><span class="color-dot blush-dot"></span><span>Blush pink</span></label>
+              <label class="color-option"><input type="radio" name="wrapperColor" value="Warm cream" data-color="#e9dcc6"><span class="color-dot cream-dot"></span><span>Warm cream</span></label>
+              <label class="color-option"><input type="radio" name="wrapperColor" value="Soft sage" data-color="#bdc8b3"><span class="color-dot sage-dot"></span><span>Soft sage</span></label>
+              <label class="color-option"><input type="radio" name="wrapperColor" value="Dusty lilac" data-color="#d0c0d0"><span class="color-dot lilac-dot"></span><span>Dusty lilac</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>05</span> Pick your ribbon color</legend>
+            <p class="field-help">The final little bow on top.</p>
+            <div class="color-options finish-options">
+              <label class="color-option"><input type="radio" name="ribbonColor" value="Rose" data-color="#bc7379" checked><span class="color-dot rose-dot"></span><span>Rose</span></label>
+              <label class="color-option"><input type="radio" name="ribbonColor" value="Sage" data-color="#788e72"><span class="color-dot sage-dot"></span><span>Sage</span></label>
+              <label class="color-option"><input type="radio" name="ribbonColor" value="Champagne" data-color="#c7a46d"><span class="color-dot champagne-dot"></span><span>Champagne</span></label>
+              <label class="color-option"><input type="radio" name="ribbonColor" value="Lilac" data-color="#9d7d9f"><span class="color-dot lilac-dot"></span><span>Lilac</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="builder-fieldset message-fieldset">
+            <legend><span>06</span> Add a personal message</legend>
+            <p class="field-help">We’ll include it on a little note card. (Optional)</p>
+            <label class="visually-hidden" for="personal-message">Message for your note card</label>
+            <textarea id="personal-message" name="personalMessage" maxlength="120" placeholder="Write something from the heart…"></textarea>
+            <span class="character-count"><span id="message-count">0</span>/120</span>
+          </fieldset>
+
+          <fieldset class="builder-fieldset message-fieldset">
+            <legend><span>07</span> Special instructions</legend>
+            <p class="field-help">Anything else we should know? (Optional)</p>
+            <label class="visually-hidden" for="special-instructions">Special bouquet instructions</label>
+            <textarea id="special-instructions" name="specialInstructions" maxlength="300" placeholder="A little note for our flower makers…"></textarea>
+            <span class="character-count"><span id="instructions-count">0</span>/300</span>
+          </fieldset>
+        </form>
+
+        <aside class="custom-summary" aria-label="Custom bouquet preview and price">
+          <div class="preview-card">
+            <div class="preview-header"><span>YOUR LITTLE CREATION</span><span aria-hidden="true">✿</span></div>
+            <div class="bouquet-preview" id="bouquet-preview" aria-label="Live bouquet preview">
+              <div class="preview-blooms" id="preview-blooms" aria-hidden="true"></div>
+              <div class="preview-stems" aria-hidden="true"></div>
+              <div class="preview-wrapper" id="preview-wrapper" aria-hidden="true"></div>
+              <div class="preview-ribbon" id="preview-ribbon" aria-hidden="true"></div>
+            </div>
+            <p class="preview-caption" id="preview-caption">A Satin ribbon bouquet in Blush and 1 other color</p>
+          </div>
+          <div class="price-summary" aria-live="polite">
+            <p class="eyebrow">Your bouquet, your way</p>
+            <h2>Price summary</h2>
+            <div class="price-line"><span>Design & wrapping</span><span id="setup-price">₱250</span></div>
+            <div class="price-line"><span id="flower-price-label">5 satin ribbon flowers</span><span id="flower-price">₱625</span></div>
+            <div class="price-line included-line"><span>Wrapper, ribbon & note card</span><span>Included</span></div>
+            <div class="price-total"><strong>Estimated total</strong><strong id="custom-total">₱875</strong></div>
+            <p class="price-note" id="custom-pricing-note">Starter estimates are editable in js/main.js. Wrapper, ribbon, and note card are included.</p>
+            <button class="button button-dark custom-add-button" id="add-custom-bouquet" type="button">Add custom bouquet to cart <span aria-hidden="true">↗</span></button>
+            <p class="made-to-order-note"><span aria-hidden="true">♡</span> Made to order by hand. We’ll confirm your details before it’s made.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="custom-help"><p>Need help with your design?</p><a href="mailto:hello@thepetalhouse.ph">Write to our flower makers ↗</a></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html"><span class="wordmark-icon" aria-hidden="true">✿</span><span>The House of Petals<small>HANDMADE WITH HEART</small></span></a><p>Little handmade blooms for the people who make life bloom.</p><a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Follow along on Instagram ↗</a></div>
+        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html">All collections</a><a href="custom.html">Custom bouquets</a></div>
+        <div class="footer-column"><strong>HERE TO HELP</strong><a href="mailto:hello@thepetalhouse.ph">hello@thepetalhouse.ph</a><a href="index.html#about">Our story</a><span>Handmade with love in the Philippines</span></div>
+        <div class="footer-note"><span aria-hidden="true">✿</span><p>A forever flower is a little reminder that love can bloom in all kinds of ways.</p></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="current-year"></span> The House of Petals. Made by hand, with heart.</span><span>Thoughtfully handmade in the Philippines <span aria-hidden="true">♡</span></span></div>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

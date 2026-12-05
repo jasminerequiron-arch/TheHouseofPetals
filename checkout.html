@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffaf7">
+    <meta name="description" content="Share your delivery details and review your handmade flower order from The House of Petals.">
+    <title>Checkout | The House of Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/config.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </head>
+  <body class="checkout-page">
+    <div class="announcement-bar">A little love, wrapped by hand <span aria-hidden="true">✿</span> Thoughtful blooms, delivered across the Philippines</div>
+
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="The House of Petals home">
+        <span class="wordmark-icon" aria-hidden="true">✿</span>
+        <span>The House of Petals<small>HANDMADE WITH HEART</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="shop.html">Shop all</a>
+        <a href="custom.html">Custom bouquets</a>
+        <a href="index.html#about">Our story</a>
+      </nav>
+      <a class="cart-link" href="cart.html" aria-label="Cart, 0 items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6M10 20a.8.8 0 1 1-1.6 0 .8.8 0 0 1 1.6 0Zm9 0a.8.8 0 1 1-1.6 0 .8.8 0 0 1 1.6 0Z"/></svg>
+        <span class="cart-label">Cart</span><span class="cart-count" aria-live="polite">0</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="checkout-page-heading">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="cart.html">Shopping cart</a><span aria-hidden="true">/</span><span>Checkout</span></nav>
+        <p class="eyebrow">One little step before the happy surprise</p>
+        <h1>Let’s get your blooms <em>home.</em></h1>
+      </section>
+
+      <section class="checkout-layout section">
+        <form class="checkout-form" id="checkout-form">
+          <div class="checkout-section-heading"><span>01</span><h2>Your details</h2></div>
+          <div class="form-grid">
+            <label class="form-field"><span>Full name</span><input name="customerName" type="text" autocomplete="name" maxlength="100" required placeholder="Name of the person receiving the order"></label>
+            <label class="form-field"><span>Contact number</span><input name="contactNumber" type="tel" inputmode="tel" autocomplete="tel" minlength="7" maxlength="20" pattern="[0-9+() -]{7,20}" required placeholder="+63 9XX XXX XXXX"></label>
+            <label class="form-field full-field"><span>Email address</span><input name="email" type="email" autocomplete="email" maxlength="160" required placeholder="you@example.com"></label>
+          </div>
+
+          <div class="checkout-section-heading"><span>02</span><h2>Delivery details</h2></div>
+          <div class="form-grid">
+            <label class="form-field full-field"><span>Delivery address</span><textarea name="deliveryAddress" autocomplete="street-address" maxlength="350" rows="3" required placeholder="House number, street, building, and any helpful directions"></textarea></label>
+            <label class="form-field full-field"><span>City, municipality, or province</span><input name="cityRegion" type="text" autocomplete="address-level2" maxlength="100" required placeholder="Where should we send your flowers?"></label>
+            <label class="form-field"><span>Delivery area</span>
+              <select id="delivery-zone" name="deliveryZone" required>
+                <option value="metro_manila">Metro Manila</option>
+                <option value="nearby_provinces">Nearby provinces</option>
+                <option value="other_areas">Other areas in the Philippines</option>
+              </select>
+            </label>
+            <label class="form-field"><span>Preferred delivery date</span><input id="delivery-date" name="deliveryDate" type="date" required aria-describedby="delivery-date-help"></label>
+            <p class="date-help full-field" id="delivery-date-help"></p>
+          </div>
+
+          <div class="checkout-section-heading"><span>03</span><h2>Payment method</h2></div>
+          <fieldset class="payment-options">
+            <legend class="visually-hidden">Choose a payment method</legend>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="gcash" checked><span><strong>GCash</strong><small>Payment instructions will be confirmed with your order.</small></span></label>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="bank_transfer"><span><strong>Bank transfer</strong><small>We’ll share transfer details after order confirmation.</small></span></label>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="cash_on_delivery"><span><strong>Cash on delivery</strong><small>Pay when your handmade flowers arrive.</small></span></label>
+          </fieldset>
+
+          <div class="checkout-status" id="checkout-status" role="status" aria-live="polite"></div>
+          <button class="button button-dark place-order-button" type="submit" id="place-order-button">Place order <span aria-hidden="true">↗</span></button>
+          <p class="payment-note">Delivery prices shown with * are placeholders, not final shipping quotes. Orders are validated by the Node.js and COBOL API; this page does not collect or process payment.</p>
+        </form>
+
+        <aside class="checkout-summary" aria-label="Order details and total">
+          <p class="eyebrow">All the little details</p>
+          <h2>Your order</h2>
+          <div class="checkout-items" id="checkout-items" aria-live="polite"></div>
+          <div class="checkout-price-lines">
+            <div class="checkout-price-row"><span>Subtotal</span><strong id="checkout-subtotal">₱0</strong></div>
+            <div class="checkout-price-row delivery-price-row"><span id="delivery-estimate-label">Metro Manila · placeholder rate</span><strong id="delivery-fee">₱120</strong></div>
+            <p class="delivery-placeholder-note">* Example zone fees. Update the editable rates before launch; the final backend will validate the selected delivery area.</p>
+            <p class="checkout-stock-warning" id="checkout-stock-warning" role="status"></p>
+            <div class="checkout-grand-total"><strong>Total</strong><strong id="checkout-total">₱120</strong></div>
+          </div>
+          <a class="back-to-cart" href="cart.html">← Back to your cart</a>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html"><span class="wordmark-icon" aria-hidden="true">✿</span><span>The House of Petals<small>HANDMADE WITH HEART</small></span></a><p>Little handmade blooms for the people who make life bloom.</p><a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Follow along on Instagram ↗</a></div>
+        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html">All collections</a><a href="custom.html">Custom bouquets</a></div>
+        <div class="footer-column"><strong>HERE TO HELP</strong><a href="mailto:hello@thepetalhouse.ph">hello@thepetalhouse.ph</a><a href="index.html#about">Our story</a><span>Handmade with love in the Philippines</span></div>
+        <div class="footer-note"><span aria-hidden="true">✿</span><p>A forever flower is a little reminder that love can bloom in all kinds of ways.</p></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="current-year"></span> The House of Petals. Made by hand, with heart.</span><span>Thoughtfully handmade in the Philippines <span aria-hidden="true">♡</span></span></div>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
