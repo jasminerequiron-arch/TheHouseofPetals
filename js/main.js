@@ -602,10 +602,6 @@ const collections = {
     title: "Fuzzy wire flowers.",
     description: "Playful, colorful fuzzy-wire blooms with a little extra personality.",
   },
-  "customized-bouquets": {
-    title: "Customized bouquets.",
-    description: "Made-to-order color stories, carefully put together for someone special.",
-  },
   "gift-sets": {
     title: "Other Bouquet.",
     description: "Handmade bouquets with a little something extra.",
