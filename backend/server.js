@@ -32,6 +32,7 @@ const PAYMENT_CODES = {
   cash_on_delivery: "CASH_ON_DELIVERY",
 };
 const CUSTOM_FLOWER_TYPES = new Set(["satin", "fuzzy", "mixed"]);
+const CUSTOM_BOUQUET_STYLES = new Set(["round-bouquet", "layered-style"]);
 const CUSTOM_STEM_PRICES = {
   satin: {
     lily: 80,
@@ -462,6 +463,10 @@ function normalizeCheckout(body, inventory, products) {
     if (typeof input.flowerType !== "string" || !CUSTOM_FLOWER_TYPES.has(input.flowerType)) {
       throw new APIError(400, "invalid_order", "Choose a valid custom flower material.");
     }
+    const bouquetStyle = input.bouquetStyle === undefined ? "round-bouquet" : input.bouquetStyle;
+    if (typeof bouquetStyle !== "string" || !CUSTOM_BOUQUET_STYLES.has(bouquetStyle)) {
+      throw new APIError(400, "invalid_order", "Choose Round Bouquet or Layered Style.");
+    }
     if (!Number.isSafeInteger(input.flowerCount) || input.flowerCount < 3 || input.flowerCount > 12) {
       throw new APIError(400, "invalid_order", "Custom bouquets must contain 3 to 12 flowers.");
     }
@@ -508,6 +513,7 @@ function normalizeCheckout(body, inventory, products) {
       quantity: item.quantity,
       customization: {
         flowerType: input.flowerType,
+        bouquetStyle,
         flowerColors: [...input.flowerColors],
         flowerCount: input.flowerCount,
         ...(stems ? { stems } : {}),

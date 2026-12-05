@@ -441,13 +441,14 @@ test("COBOL calculates custom bouquet pricing from selected flowers", async (t) 
 });
 
 test("custom bouquet checkout prices each selected stem and ignores client prices", async (t) => {
-  const { baseUrl } = await startTestServer(t);
+  const { baseUrl, dataDir } = await startTestServer(t);
   const response = await postOrder(baseUrl, orderBody({
     items: [{
       type: "custom",
       quantity: 1,
       customization: {
         flowerType: "satin",
+        bouquetStyle: "layered-style",
         flowerColors: ["White"],
         flowerCount: 3,
         stems: [
@@ -465,6 +466,7 @@ test("custom bouquet checkout prices each selected stem and ignores client price
       quantity: 1,
       customization: {
         flowerType: "fuzzy",
+        bouquetStyle: "round-bouquet",
         flowerColors: ["Pink"],
         flowerCount: 3,
         stems: [
@@ -485,6 +487,9 @@ test("custom bouquet checkout prices each selected stem and ignores client price
   assert.equal(result.subtotal, 1040);
   assert.equal(result.deliveryFee, 120);
   assert.equal(result.total, 1160);
+  const store = JSON.parse(fs.readFileSync(path.join(dataDir, "store.json"), "utf8"));
+  assert.equal(store.orders[0].items[0].customization.bouquetStyle, "layered-style");
+  assert.equal(store.orders[0].items[1].customization.bouquetStyle, "round-bouquet");
 });
 
 test("custom bouquet checkout rejects invalid stem types and mismatched totals", async (t) => {
@@ -517,6 +522,20 @@ test("custom bouquet checkout rejects invalid stem types and mismatched totals",
   }));
   assert.equal(invalidTypeResponse.status, 400);
   assert.match((await invalidTypeResponse.json()).message, /stem or its quantity is invalid/);
+
+  const invalidStyleResponse = await postOrder(baseUrl, orderBody({
+    items: [{
+      type: "custom",
+      quantity: 1,
+      customization: {
+        ...customization,
+        bouquetStyle: "oval",
+        stems: [{ type: "rose", quantity: 3 }],
+      },
+    }],
+  }));
+  assert.equal(invalidStyleResponse.status, 400);
+  assert.match((await invalidStyleResponse.json()).message, /Round Bouquet or Layered Style/);
 });
 
 test("invalid checkout fields are rejected before processing", async (t) => {

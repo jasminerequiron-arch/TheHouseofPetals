@@ -643,6 +643,10 @@ const CUSTOM_BOUQUET_PRICING = {
   designFee: 250,
   legacyPerFlower: { satin: 125, fuzzy: 115, mixed: 130 },
 };
+const CUSTOM_BOUQUET_STYLE_LABELS = {
+  "round-bouquet": "Round Bouquet",
+  "layered-style": "Layered Style",
+};
 const DELIVERY_ZONES = {
   metro_manila: { label: "Metro Manila", fee: 120 },
   nearby_provinces: { label: "Nearby provinces", fee: 180 },
@@ -745,6 +749,8 @@ function readCart() {
           typeof item.customization.ribbonColor === "string" &&
           typeof item.customization.message === "string" &&
           typeof item.customization.specialInstructions === "string" &&
+          (!Object.hasOwn(item.customization, "bouquetStyle") ||
+            Object.hasOwn(CUSTOM_BOUQUET_STYLE_LABELS, item.customization.bouquetStyle)) &&
           (!Object.hasOwn(item.customization, "stems") ||
             isValidCustomStemBreakdown(
               item.customization.stems,
@@ -829,6 +835,7 @@ function renderCart() {
       const details = item.customization;
       const customDetails = [
         `Stems: ${escapeHtml(customStemDescription(details))}`,
+        `Bouquet style: ${escapeHtml(CUSTOM_BOUQUET_STYLE_LABELS[details.bouquetStyle] || "Round Bouquet")}`,
         `Colors: ${details.flowerColors.map(escapeHtml).join(" · ")}`,
         `Wrapper: ${escapeHtml(details.wrapperColor)}`,
         `Ribbon: ${escapeHtml(details.ribbonColor)}`,
@@ -1098,6 +1105,7 @@ if (customForm) {
     const wrapper = customForm.querySelector('input[name="wrapperColor"]:checked');
     const ribbon = customForm.querySelector('input[name="ribbonColor"]:checked');
     const flowerType = customForm.querySelector('input[name="flowerType"]:checked')?.value;
+    const bouquetStyle = customForm.querySelector('input[name="bouquetStyle"]:checked')?.value;
     const flowerCount = Number(flowerCountInput.value);
     stemOptionsContainer.querySelectorAll("[data-stem-group]").forEach((group) => {
       group.hidden = group.dataset.stemGroup !== flowerType;
@@ -1135,6 +1143,7 @@ if (customForm) {
 
     return {
       flowerType,
+      bouquetStyle,
       flowerColors: flowerColors.map((input) => ({ name: input.value, color: input.dataset.color })),
       flowerCount,
       stems,
@@ -1151,7 +1160,7 @@ if (customForm) {
 
   function updateCustomization() {
     latestCustomization = getCustomization();
-    const { flowerType, flowerColors, flowerCount, stems, wrapperHex, ribbonHex } = latestCustomization;
+    const { flowerType, bouquetStyle, flowerColors, flowerCount, stems, wrapperHex, ribbonHex } = latestCustomization;
     const stemOptions = CUSTOM_STEM_OPTIONS[flowerType];
     const flowerTotal = stems.reduce((total, selection) => {
       const stem = stemOptions.find((option) => option.type === selection.type);
@@ -1161,6 +1170,7 @@ if (customForm) {
     }, 0);
     const total = CUSTOM_BOUQUET_PRICING.designFee + flowerTotal;
     const typeLabel = flowerLabels[flowerType];
+    const styleLabel = CUSTOM_BOUQUET_STYLE_LABELS[bouquetStyle];
     const colorNames = flowerColors.map((color) => color.name);
     const stemNames = stems.map((selection) => {
       const stem = stemOptions.find((option) => option.type === selection.type);
@@ -1185,7 +1195,7 @@ if (customForm) {
     document.querySelector("#preview-wrapper").style.setProperty("--wrapper-color", wrapperHex);
     document.querySelector("#preview-ribbon").style.setProperty("--ribbon-color", ribbonHex);
     document.querySelector("#preview-caption").textContent =
-      `A ${typeLabel} bouquet with ${stemNames || "your chosen stems"} in ${colorNames.join(" and ") || "your chosen colors"}`;
+      `A ${typeLabel} bouquet — ${styleLabel} — with ${stemNames || "your chosen stems"} in ${colorNames.join(" and ") || "your chosen colors"}`;
     document.querySelector("#custom-pricing-note").textContent =
       `Stem prices vary by flower. The ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design and wrapping fee is included. Assign quantities that add up to ${flowerCount} stems.`;
     document.querySelector("#message-count").textContent = String(document.querySelector("#personal-message").value.length);
@@ -1215,6 +1225,7 @@ if (customForm) {
     const cart = readCart();
     const customization = {
       flowerType: latestCustomization.flowerType,
+      bouquetStyle: latestCustomization.bouquetStyle,
       flowerColors: latestCustomization.flowerColors.map((color) => color.name),
       flowerCount: latestCustomization.flowerCount,
       stems: latestCustomization.stems,
@@ -1298,6 +1309,7 @@ function renderCheckout() {
       const description = item.type === "custom"
         ? [
           `Stems: ${escapeHtml(customStemDescription(item.customization))}`,
+          `Bouquet style: ${escapeHtml(CUSTOM_BOUQUET_STYLE_LABELS[item.customization.bouquetStyle] || "Round Bouquet")}`,
           `Colors: ${item.customization.flowerColors.map(escapeHtml).join(" / ")}`,
           `Wrapper: ${escapeHtml(item.customization.wrapperColor)}`,
           `Ribbon: ${escapeHtml(item.customization.ribbonColor)}`,

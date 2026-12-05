@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=custom-stem-options-v1">
+    <link rel="stylesheet" href="css/style.css?v=custom-bouquet-style-v1">
     <script src="js/config.js" defer></script>
-    <script src="js/main.js?v=custom-stem-options-v1" defer></script>
+    <script src="js/main.js?v=custom-bouquet-style-v1" defer></script>
   </head>
   <body class="custom-page">
     <div class="announcement-bar">A little love, wrapped by hand <span aria-hidden="true">✿</span> Thoughtful blooms, delivered across the Philippines</div>
@@ -26,7 +26,7 @@
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
         <a href="shop.html?v=round-fuzzy-20261205-4">Shop all</a>
-        <a href="custom.html?v=custom-stem-options-v1" aria-current="page">Custom bouquets</a>
+        <a href="custom.html?v=custom-bouquet-style-v1" aria-current="page">Custom bouquets</a>
         <a href="index.html#about">Our story</a>
       </nav>
       <a class="cart-link" href="cart.html" aria-label="Cart, 0 items">
@@ -94,7 +94,24 @@
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>04</span> Choose your total stems</legend>
+            <legend><span>04</span> Choose your bouquet style</legend>
+            <p class="field-help">Choose the shape you’d like us to make.</p>
+            <div class="style-options">
+              <label class="style-option">
+                <input type="radio" name="bouquetStyle" value="round-bouquet" checked>
+                <span class="style-swatch round-style-swatch" aria-hidden="true">●</span>
+                <span><strong>Round Bouquet</strong><small>A classic rounded shape</small></span>
+              </label>
+              <label class="style-option">
+                <input type="radio" name="bouquetStyle" value="layered-style">
+                <span class="style-swatch layered-style-swatch" aria-hidden="true">≋</span>
+                <span><strong>Layered Style</strong><small>Full, layered petals</small></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>05</span> Choose your total stems</legend>
             <p class="field-help">Choose between 3 and 12 stems. The quantities above must add up to this total.</p>
             <div class="flower-count-control">
               <input id="flower-count" name="flowerCount" type="range" min="3" max="12" value="5">
@@ -103,7 +120,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>05</span> Choose your wrapper</legend>
+            <legend><span>06</span> Choose your wrapper</legend>
             <p class="field-help">A soft little finish around your flowers.</p>
             <div class="color-options finish-options">
               <label class="color-option"><input type="radio" name="wrapperColor" value="Blush pink" data-color="#ecc8c1" checked><span class="color-dot blush-dot"></span><span>Blush pink</span></label>
@@ -114,7 +131,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>06</span> Pick your ribbon color</legend>
+            <legend><span>07</span> Pick your ribbon color</legend>
             <p class="field-help">The final little bow on top.</p>
             <div class="color-options finish-options">
               <label class="color-option"><input type="radio" name="ribbonColor" value="Rose" data-color="#bc7379" checked><span class="color-dot rose-dot"></span><span>Rose</span></label>
@@ -125,7 +142,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset message-fieldset">
-            <legend><span>07</span> Add a personal message</legend>
+            <legend><span>08</span> Add a personal message</legend>
             <p class="field-help">We’ll include it on a little note card. (Optional)</p>
             <label class="visually-hidden" for="personal-message">Message for your note card</label>
             <textarea id="personal-message" name="personalMessage" maxlength="120" placeholder="Write something from the heart…"></textarea>
@@ -133,7 +150,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset message-fieldset">
-            <legend><span>08</span> Special instructions</legend>
+            <legend><span>09</span> Special instructions</legend>
             <p class="field-help">Anything else we should know? (Optional)</p>
             <label class="visually-hidden" for="special-instructions">Special bouquet instructions</label>
             <textarea id="special-instructions" name="specialInstructions" maxlength="300" placeholder="A little note for our flower makers…"></textarea>
@@ -172,7 +189,7 @@
     <footer class="site-footer">
       <div class="footer-main">
         <div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html"><span class="wordmark-icon" aria-hidden="true">✿</span><span>The House of Petals<small>HANDMADE WITH HEART</small></span></a><p>Little handmade blooms for the people who make life bloom.</p><a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Follow along on Instagram ↗</a></div>
-        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html?v=round-fuzzy-20261205-4">All collections</a><a href="custom.html?v=custom-stem-options-v1">Custom bouquets</a></div>
+        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html?v=round-fuzzy-20261205-4">All collections</a><a href="custom.html?v=custom-bouquet-style-v1">Custom bouquets</a></div>
         <div class="footer-column"><strong>HERE TO HELP</strong><a href="mailto:hello@thepetalhouse.ph">hello@thepetalhouse.ph</a><a href="index.html#about">Our story</a><span>Handmade with love in the Philippines</span></div>
         <div class="footer-note"><span aria-hidden="true">✿</span><p>A forever flower is a little reminder that love can bloom in all kinds of ways.</p></div>
       </div>
