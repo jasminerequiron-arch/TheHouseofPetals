@@ -238,6 +238,34 @@ const products = [
     featured: false,
   },
   {
+    id: "cheerful-pink",
+    name: "Cheerful Pink",
+    description: "A cheerful pink round bouquet of satin ribbon blooms.",
+    material: "Satin ribbon",
+    price: 1259,
+    stock: 2,
+    tag: "ROUND BOUQUET",
+    art: "rose",
+    image: "https://i.pinimg.com/1200x/6f/1a/7d/6f1a7df9ee1fa0e083bac7f0fe782a15.jpg",
+    collection: "satin-ribbon",
+    style: "round-bouquet",
+    featured: false,
+  },
+  {
+    id: "tenderly-pink",
+    name: "Tenderly Pink",
+    description: "A soft pink round bouquet of satin ribbon blooms.",
+    material: "Satin ribbon",
+    price: 1259,
+    stock: 2,
+    tag: "ROUND BOUQUET",
+    art: "rose",
+    image: "https://i.pinimg.com/1200x/48/36/8e/48368e4679dcf3126eefcc4ee0796d06.jpg",
+    collection: "satin-ribbon",
+    style: "round-bouquet",
+    featured: false,
+  },
+  {
     id: "fuzzy-pink",
     name: "Fuzzy Pink",
     description: "A soft pink fuzzy-wire bouquet, layered by hand.",
@@ -878,7 +906,7 @@ function renderProducts() {
         .map(([slug, value]) => [slug, value.title.replace(/\.$/, "")]),
     ].map(([slug, label]) => `
       <a class="filter-chip${slug === selectedCollection ? " is-active" : ""}"
-        href="shop.html${slug === "all" ? "?v=round-fuzzy-20261205-3" : `?collection=${slug}&v=round-fuzzy-20261205-3`}"
+        href="shop.html${slug === "all" ? "?v=round-fuzzy-20261205-4" : `?collection=${slug}&v=round-fuzzy-20261205-4`}"
         ${slug === selectedCollection ? 'aria-current="page"' : ""}>${label}</a>
     `).join("");
   }

@@ -109,8 +109,8 @@ test("product catalog is public to read and admin writes require authentication"
   const catalogResponse = await fetch(`${baseUrl}/api/products`);
   const catalog = await catalogResponse.json();
   assert.equal(catalogResponse.status, 200);
-  assert.equal(catalog.products.length, 40);
-  assert.equal(catalog.products.filter((product) => product.category === "satin-ribbon").length, 17);
+  assert.equal(catalog.products.length, 42);
+  assert.equal(catalog.products.filter((product) => product.category === "satin-ribbon").length, 19);
   assert.equal(catalog.products.filter((product) => product.category === "fuzzy-wire").length, 23);
   const removedProductIds = [
     "mini-bloom-set",
@@ -148,6 +148,8 @@ test("product catalog is public to read and admin writes require authentication"
     ["dahly-pink", [899, 3, "https://i.pinimg.com/736x/d8/66/ee/d866eec7684c61ab4eea112b533d3407.jpg"]],
     ["etheary-bloom", [1599, 2, "https://i.pinimg.com/736x/73/15/70/731570b9e3bc4c127372ab0be1e02a9b.jpg"]],
     ["dior-bloom", [1599, 3, "https://i.pinimg.com/736x/a1/d9/35/a1d935006c9e684b0656a08e66304695.jpg"]],
+    ["cheerful-pink", [1259, 2, "https://i.pinimg.com/1200x/6f/1a/7d/6f1a7df9ee1fa0e083bac7f0fe782a15.jpg"]],
+    ["tenderly-pink", [1259, 2, "https://i.pinimg.com/1200x/48/36/8e/48368e4679dcf3126eefcc4ee0796d06.jpg"]],
   ]);
   for (const [id, [price, stock, image]] of expectedRoundProducts) {
     const product = catalog.products.find((entry) => entry.id === id);
@@ -232,17 +234,17 @@ test("layered Satin Ribbon products use catalog prices and stock at checkout", a
 test("round Satin Ribbon products use catalog prices and stock at checkout", async (t) => {
   const { baseUrl } = await startTestServer(t);
   const response = await postOrder(baseUrl, orderBody({
-    items: [{ type: "product", productId: "ethernal", quantity: 1 }],
+    items: [{ type: "product", productId: "cheerful-pink", quantity: 1 }],
   }));
   const result = await response.json();
 
   assert.equal(response.status, 201);
-  assert.equal(result.subtotal, 949);
-  assert.equal(result.total, 1069);
+  assert.equal(result.subtotal, 1259);
+  assert.equal(result.total, 1379);
 
   const inventoryResponse = await fetch(`${baseUrl}/api/inventory`);
   const { inventory } = await inventoryResponse.json();
-  assert.equal(inventory.ethernal, 2);
+  assert.equal(inventory["cheerful-pink"], 1);
 });
 
 test("layered Fuzzy Wire products use catalog prices and stock at checkout", async (t) => {

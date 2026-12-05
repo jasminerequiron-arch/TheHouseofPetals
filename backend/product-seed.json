@@ -170,6 +170,26 @@
     "image": "https://i.pinimg.com/736x/a1/d9/35/a1d935006c9e684b0656a08e66304695.jpg"
   },
   {
+    "id": "cheerful-pink",
+    "name": "Cheerful Pink",
+    "description": "A cheerful pink round bouquet of satin ribbon blooms.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1259,
+    "stock": 2,
+    "image": "https://i.pinimg.com/1200x/6f/1a/7d/6f1a7df9ee1fa0e083bac7f0fe782a15.jpg"
+  },
+  {
+    "id": "tenderly-pink",
+    "name": "Tenderly Pink",
+    "description": "A soft pink round bouquet of satin ribbon blooms.",
+    "category": "satin-ribbon",
+    "material": "Satin Ribbon",
+    "price": 1259,
+    "stock": 2,
+    "image": "https://i.pinimg.com/1200x/48/36/8e/48368e4679dcf3126eefcc4ee0796d06.jpg"
+  },
+  {
     "id": "fuzzy-pink",
     "name": "Fuzzy Pink",
     "description": "A soft pink fuzzy-wire bouquet, layered by hand.",
