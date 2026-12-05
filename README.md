@@ -7,7 +7,7 @@ A handmade flower storefront for satin ribbon and fuzzy-wire bouquets. The front
 ## 1. What is included
 
 - `index.html` — homepage and collection highlights
-- `shop.html` — Shop All and collection filters for Satin Ribbon, Fuzzy Wire, mixed bouquets, mini bouquets, customized bouquets, and gift sets
+- `shop.html` — Shop All and collection filters for Satin Ribbon, Fuzzy Wire, mini bouquets, customized bouquets, and gift sets
 - `custom.html` — live custom-bouquet preview and price estimate
 - `cart.html` — localStorage cart, quantity controls, stock checks, and subtotal
 - `checkout.html` — customer, delivery, and payment details

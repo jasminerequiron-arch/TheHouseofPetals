@@ -574,10 +574,6 @@ const collections = {
     title: "Fuzzy wire flowers.",
     description: "Playful, colorful fuzzy-wire blooms with a little extra personality.",
   },
-  "mixed-bouquets": {
-    title: "Mixed flower bouquets.",
-    description: "Satin ribbon and fuzzy-wire flowers, gathered together in one keepsake.",
-  },
   "mini-bouquets": {
     title: "Mini bouquets.",
     description: "Small, thoughtful bunches for desks, little surprises, and just-because days.",
@@ -882,7 +878,7 @@ function renderProducts() {
         .map(([slug, value]) => [slug, value.title.replace(/\.$/, "")]),
     ].map(([slug, label]) => `
       <a class="filter-chip${slug === selectedCollection ? " is-active" : ""}"
-        href="shop.html${slug === "all" ? "?v=round-fuzzy-20261205-2" : `?collection=${slug}&v=round-fuzzy-20261205-2`}"
+        href="shop.html${slug === "all" ? "?v=round-fuzzy-20261205-3" : `?collection=${slug}&v=round-fuzzy-20261205-3`}"
         ${slug === selectedCollection ? 'aria-current="page"' : ""}>${label}</a>
     `).join("");
   }

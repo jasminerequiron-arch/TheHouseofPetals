@@ -76,7 +76,6 @@ h2 { font-size: clamp(34px, 4vw, 47px); line-height: 1.15; }
 .collection-card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px #6c4a3e12; }
 .collection-satin { background: #f8ece8; }
 .collection-wire { background: #edf0e9; }
-.collection-mixed { background: #f4eee6; }
 .collection-mini { background: #f1e9ed; }
 .collection-custom { background: #f8efe2; }
 .collection-gifts { background: #eeeae2; }
@@ -88,8 +87,6 @@ h2 { font-size: clamp(34px, 4vw, 47px); line-height: 1.15; }
 .wire-flower { position: absolute; top: 13%; right: 20%; color: #d88a9d; font-size: 105px; line-height: 1; text-shadow: 0 4px 3px #89635b20; transform: rotate(-12deg); }
 .wire-two { top: 37%; right: 52%; color: #c99bb9; font-size: 75px; transform: rotate(14deg); }
 .wire-three { top: 48%; right: 8%; color: #e1a98a; font-size: 58px; transform: rotate(19deg); }
-.collection-mixed .collection-art .flower-cream { right: 15%; top: 14%; }
-.collection-mixed .collection-art .flower-rose { right: 53%; top: 36%; }
 .collection-custom .collection-art .flower-cream { top: 8%; right: 40%; }
 .collection-custom .collection-art .wire-flower { top: 36%; right: 5%; color: #a28bab; }
 .gift-box { position: absolute; right: 23%; top: 10%; width: 116px; height: 94px; display: grid; place-items: center; border: 5px solid #d5afa0; background: #edd4ca; color: #bd8180; font-size: 47px; box-shadow: 8px 11px 0 #ddc0b5; }
