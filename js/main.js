@@ -1068,8 +1068,6 @@ renderCart();
 const customForm = document.querySelector("#customization-form");
 if (customForm) {
   const flowerLabels = { satin: "Satin ribbon", fuzzy: "Fuzzy wire" };
-  const flowerCountInput = document.querySelector("#flower-count");
-  const flowerCountOutput = document.querySelector("#flower-count-output");
   const colorError = document.querySelector("#flower-color-error");
   const stemOptionsContainer = document.querySelector("#stem-options");
   const stemAllocationError = document.querySelector("#stem-allocation-error");
@@ -1106,7 +1104,6 @@ if (customForm) {
     const ribbon = customForm.querySelector('input[name="ribbonColor"]:checked');
     const flowerType = customForm.querySelector('input[name="flowerType"]:checked')?.value;
     const bouquetStyle = customForm.querySelector('input[name="bouquetStyle"]:checked')?.value;
-    const flowerCount = Number(flowerCountInput.value);
     stemOptionsContainer.querySelectorAll("[data-stem-group]").forEach((group) => {
       group.hidden = group.dataset.stemGroup !== flowerType;
     });
@@ -1118,27 +1115,30 @@ if (customForm) {
       }))
       : [];
     const assignedStemCount = stems.reduce((total, stem) => total + (Number.isInteger(stem.quantity) ? stem.quantity : 0), 0);
+    const flowerCount = assignedStemCount;
     const colorNames = flowerColors.map((input) => input.value);
     const message = document.querySelector("#personal-message").value.trim();
     const specialInstructions = document.querySelector("#special-instructions").value.trim();
     const validColors = colorNames.length >= 1 && colorNames.length <= 3;
     const validStemQuantities = stems.length > 0 && stems.every((stem) =>
       Number.isInteger(stem.quantity) && stem.quantity >= 1 && stem.quantity <= 12);
-    const validStems = validStemQuantities && assignedStemCount === flowerCount;
+    const validStems = validStemQuantities && assignedStemCount >= 3 && assignedStemCount <= 12;
 
     colorError.textContent = validColors
       ? ""
       : colorNames.length === 0
         ? "Choose at least one flower color."
         : "Choose up to three flower colors.";
-    stemAssignedCount.textContent = `${assignedStemCount} of ${flowerCount} stems assigned`;
+    stemAssignedCount.textContent = `${assignedStemCount} ${assignedStemCount === 1 ? "stem" : "stems"} selected`;
     stemAllocationError.textContent = validStems
       ? ""
       : stems.length === 0
         ? "Choose at least one stem type."
         : !validStemQuantities
           ? "Each selected stem type needs a quantity from 1 to 12."
-          : `Stem quantities must add up to ${flowerCount}. You have ${assignedStemCount} assigned.`;
+          : assignedStemCount < 3
+            ? "Choose at least 3 stems."
+            : "Choose no more than 12 stems.";
     addCustomButton.disabled = !validColors || !validStems;
 
     return {
@@ -1177,7 +1177,6 @@ if (customForm) {
       return `${selection.quantity} ${stem.label}`;
     }).join(", ");
 
-    flowerCountOutput.textContent = `${flowerCount} stems`;
     document.querySelector("#flower-price-label").textContent = `Selected stems (${stemNames || "none"})`;
     document.querySelector("#flower-price").textContent = formatPrice(flowerTotal);
     document.querySelector("#custom-total").textContent = formatPrice(total);
@@ -1197,7 +1196,7 @@ if (customForm) {
     document.querySelector("#preview-caption").textContent =
       `A ${typeLabel} bouquet — ${styleLabel} — with ${stemNames || "your chosen stems"} in ${colorNames.join(" and ") || "your chosen colors"}`;
     document.querySelector("#custom-pricing-note").textContent =
-      `Stem prices vary by flower. The ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design and wrapping fee is included. Assign quantities that add up to ${flowerCount} stems.`;
+      `Stem prices vary by flower. The ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design and wrapping fee is included. Choose a total of 3 to 12 stems.`;
     document.querySelector("#message-count").textContent = String(document.querySelector("#personal-message").value.length);
     document.querySelector("#instructions-count").textContent = String(document.querySelector("#special-instructions").value.length);
     latestCustomization.price = total;

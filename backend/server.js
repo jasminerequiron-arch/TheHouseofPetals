@@ -74,8 +74,20 @@ const FLOWER_COLORS = new Set([
   "Yellow",
   "Black",
 ]);
-const WRAPPER_COLORS = new Set(["Blush pink", "Warm cream", "Soft sage", "Dusty lilac"]);
-const RIBBON_COLORS = new Set(["Rose", "Sage", "Champagne", "Lilac"]);
+const WRAPPER_COLORS = new Set([
+  ...FLOWER_COLORS,
+  "Blush pink",
+  "Warm cream",
+  "Soft sage",
+  "Dusty lilac",
+]);
+const RIBBON_COLORS = new Set([
+  ...FLOWER_COLORS,
+  "Rose",
+  "Sage",
+  "Champagne",
+  "Lilac",
+]);
 const DELIVERY_ZONES = {
   metro_manila: { code: "METRO_MANILA", fee: 120 },
   nearby_provinces: { code: "NEARBY_PROVINCES", fee: 180 },
