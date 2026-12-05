@@ -32,6 +32,30 @@ const PAYMENT_CODES = {
   cash_on_delivery: "CASH_ON_DELIVERY",
 };
 const CUSTOM_FLOWER_TYPES = new Set(["satin", "fuzzy", "mixed"]);
+const CUSTOM_STEM_PRICES = {
+  satin: {
+    lily: 80,
+    daisy: 50,
+    tulips: 120,
+    peonies: 150,
+    stargazer: 150,
+    rose: 80,
+    sunflower: 100,
+  },
+  fuzzy: {
+    carnation: 130,
+    "tiger-lily": 100,
+    sunflower: 120,
+    poppy: 80,
+    gerbera: 80,
+    peonies: 150,
+    daisy: 50,
+    lavender: 50,
+    stargazer: 150,
+    rose: 80,
+  },
+};
+const CUSTOM_LEGACY_PER_FLOWER_RATES = { satin: 125, fuzzy: 115, mixed: 130 };
 const FLOWER_COLORS = new Set([
   "White",
   "Cream",
@@ -449,6 +473,36 @@ function normalizeCheckout(body, inventory, products) {
     if (!WRAPPER_COLORS.has(input.wrapperColor) || !RIBBON_COLORS.has(input.ribbonColor)) {
       throw new APIError(400, "invalid_order", "Choose a valid wrapper and ribbon color.");
     }
+    let stems;
+    let stemSubtotal;
+    if (Object.hasOwn(input, "stems")) {
+      const prices = CUSTOM_STEM_PRICES[input.flowerType];
+      if (!prices || !Array.isArray(input.stems) || input.stems.length < 1 ||
+          input.stems.length > Object.keys(prices).length) {
+        throw new APIError(400, "invalid_order", "Choose one or more valid stems for the selected flower material.");
+      }
+
+      const selectedStems = new Set();
+      let totalStemCount = 0;
+      stemSubtotal = 0;
+      stems = input.stems.map((stem) => {
+        if (!stem || typeof stem !== "object" || Array.isArray(stem) ||
+            typeof stem.type !== "string" || !Object.hasOwn(prices, stem.type) ||
+            !Number.isSafeInteger(stem.quantity) || stem.quantity < 1 || stem.quantity > 12 ||
+            selectedStems.has(stem.type)) {
+          throw new APIError(400, "invalid_order", "A selected stem or its quantity is invalid.");
+        }
+        selectedStems.add(stem.type);
+        totalStemCount += stem.quantity;
+        stemSubtotal += prices[stem.type] * stem.quantity;
+        return { type: stem.type, quantity: stem.quantity };
+      });
+      if (totalStemCount !== input.flowerCount) {
+        throw new APIError(400, "invalid_order", "Stem quantities must add up to the selected bouquet total.");
+      }
+    } else {
+      stemSubtotal = CUSTOM_LEGACY_PER_FLOWER_RATES[input.flowerType] * input.flowerCount;
+    }
     customItems.push({
       type: "custom",
       quantity: item.quantity,
@@ -456,6 +510,8 @@ function normalizeCheckout(body, inventory, products) {
         flowerType: input.flowerType,
         flowerColors: [...input.flowerColors],
         flowerCount: input.flowerCount,
+        ...(stems ? { stems } : {}),
+        stemSubtotal,
         wrapperColor: input.wrapperColor,
         ribbonColor: input.ribbonColor,
         message: optionalText(input.message, "Personal message", 120),
@@ -519,6 +575,7 @@ function cobolInputFor(order, inventory, products) {
       customization.flowerType.toUpperCase(),
       String(customization.flowerCount).padStart(2, "0"),
       String(item.quantity).padStart(4, "0"),
+      String(customization.stemSubtotal).padStart(8, "0"),
       String(customization.flowerColors.length),
       ...colors,
       base64(customization.wrapperColor),

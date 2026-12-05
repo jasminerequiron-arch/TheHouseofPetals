@@ -45,6 +45,8 @@ working-storage section.
 01 price-text pic x(8).
 01 flowers-text pic x(2).
 01 flower-count pic 9(2) comp-5.
+01 stem-subtotal-text pic x(8).
+01 stem-subtotal pic 9(8) comp-5.
 01 color-count-text pic x(1).
 01 color-count pic 9 comp-5.
 01 color-one-base64 pic x(128).
@@ -64,7 +66,6 @@ working-storage section.
 01 stock-index pic 99 comp-5 value 0.
 01 table-index pic 99 comp-5 value 0.
 01 setup-fee pic 9(8) comp-5 value 250.
-01 per-flower-rate pic 9(5) comp-5 value 0.
 01 output-subtotal pic 9(10).
 01 output-delivery pic 9(8).
 01 output-total pic 9(10).
@@ -313,16 +314,17 @@ process-product.
 
 process-custom.
     move spaces to custom-type flowers-text quantity-text color-count-text
+        stem-subtotal-text
         color-one-base64 color-two-base64 color-three-base64 wrapper-base64
         ribbon-base64 message-base64 instructions-base64
     unstring request-line delimited by "|"
-        into record-type item-kind custom-type flowers-text quantity-text color-count-text
-            color-one-base64 color-two-base64 color-three-base64 wrapper-base64
+        into record-type item-kind custom-type flowers-text quantity-text stem-subtotal-text
+            color-count-text color-one-base64 color-two-base64 color-three-base64 wrapper-base64
             ribbon-base64 message-base64 instructions-base64
     end-unstring
 
     if flowers-text is not numeric or quantity-text is not numeric
-        or color-count-text is not numeric
+        or stem-subtotal-text is not numeric or color-count-text is not numeric
         move "validation" to error-code
         move "Custom bouquet quantities are invalid." to error-message
         move "Y" to has-error
@@ -331,8 +333,9 @@ process-custom.
 
     move flowers-text to flower-count
     move quantity-text to quantity
+    move stem-subtotal-text to stem-subtotal
     move color-count-text to color-count
-    if flower-count < 3 or flower-count > 12 or quantity < 1
+    if flower-count < 3 or flower-count > 12 or quantity < 1 or stem-subtotal < 1
         or color-count < 1 or color-count > 3 or color-one-base64 = spaces
         or wrapper-base64 = spaces or ribbon-base64 = spaces
         move "validation" to error-code
@@ -341,21 +344,15 @@ process-custom.
         exit paragraph
     end-if
 
-    evaluate custom-type
-        when "SATIN"
-            move 125 to per-flower-rate
-        when "FUZZY"
-            move 115 to per-flower-rate
-        when "MIXED"
-            move 130 to per-flower-rate
-        when other
-            move "validation" to error-code
-            move "Choose a valid custom flower material." to error-message
-            move "Y" to has-error
-            exit paragraph
-    end-evaluate
+    if custom-type not = "SATIN" and custom-type not = "FUZZY"
+        and custom-type not = "MIXED"
+        move "validation" to error-code
+        move "Choose a valid custom flower material." to error-message
+        move "Y" to has-error
+        exit paragraph
+    end-if
 
-    compute unit-price = setup-fee + (per-flower-rate * flower-count)
+    compute unit-price = setup-fee + stem-subtotal
     compute line-total = unit-price * quantity
     add line-total to subtotal.
 

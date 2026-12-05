@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=custom-colors-20261205">
+    <link rel="stylesheet" href="css/style.css?v=custom-stem-options-v1">
     <script src="js/config.js" defer></script>
-    <script src="js/main.js?v=round-fuzzy-20261205-4" defer></script>
+    <script src="js/main.js?v=custom-stem-options-v1" defer></script>
   </head>
   <body class="custom-page">
     <div class="announcement-bar">A little love, wrapped by hand <span aria-hidden="true">✿</span> Thoughtful blooms, delivered across the Philippines</div>
@@ -26,7 +26,7 @@
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
         <a href="shop.html?v=round-fuzzy-20261205-4">Shop all</a>
-        <a href="custom.html?v=custom-colors-20261205" aria-current="page">Custom bouquets</a>
+        <a href="custom.html?v=custom-stem-options-v1" aria-current="page">Custom bouquets</a>
         <a href="index.html#about">Our story</a>
       </nav>
       <a class="cart-link" href="cart.html" aria-label="Cart, 0 items">
@@ -86,16 +86,24 @@
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>03</span> How many flowers?</legend>
-            <p class="field-help">Choose between 3 and 12 handmade stems.</p>
+            <legend><span>03</span> Choose your Stem</legend>
+            <p class="field-help">Choose one or more flower types and set how many of each you’d like.</p>
+            <div class="stem-options" id="stem-options"></div>
+            <p class="stem-assigned-count" id="stem-assigned-count" aria-live="polite"></p>
+            <span class="field-error" id="stem-allocation-error" role="status"></span>
+          </fieldset>
+
+          <fieldset class="builder-fieldset">
+            <legend><span>04</span> Choose your total stems</legend>
+            <p class="field-help">Choose between 3 and 12 stems. The quantities above must add up to this total.</p>
             <div class="flower-count-control">
               <input id="flower-count" name="flowerCount" type="range" min="3" max="12" value="5">
-              <div><span>3 stems</span><output id="flower-count-output" for="flower-count">5 flowers</output><span>12 stems</span></div>
+              <div><span>3 stems</span><output id="flower-count-output" for="flower-count">5 stems</output><span>12 stems</span></div>
             </div>
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>04</span> Choose your wrapper</legend>
+            <legend><span>05</span> Choose your wrapper</legend>
             <p class="field-help">A soft little finish around your flowers.</p>
             <div class="color-options finish-options">
               <label class="color-option"><input type="radio" name="wrapperColor" value="Blush pink" data-color="#ecc8c1" checked><span class="color-dot blush-dot"></span><span>Blush pink</span></label>
@@ -106,7 +114,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset">
-            <legend><span>05</span> Pick your ribbon color</legend>
+            <legend><span>06</span> Pick your ribbon color</legend>
             <p class="field-help">The final little bow on top.</p>
             <div class="color-options finish-options">
               <label class="color-option"><input type="radio" name="ribbonColor" value="Rose" data-color="#bc7379" checked><span class="color-dot rose-dot"></span><span>Rose</span></label>
@@ -117,7 +125,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset message-fieldset">
-            <legend><span>06</span> Add a personal message</legend>
+            <legend><span>07</span> Add a personal message</legend>
             <p class="field-help">We’ll include it on a little note card. (Optional)</p>
             <label class="visually-hidden" for="personal-message">Message for your note card</label>
             <textarea id="personal-message" name="personalMessage" maxlength="120" placeholder="Write something from the heart…"></textarea>
@@ -125,7 +133,7 @@
           </fieldset>
 
           <fieldset class="builder-fieldset message-fieldset">
-            <legend><span>07</span> Special instructions</legend>
+            <legend><span>08</span> Special instructions</legend>
             <p class="field-help">Anything else we should know? (Optional)</p>
             <label class="visually-hidden" for="special-instructions">Special bouquet instructions</label>
             <textarea id="special-instructions" name="specialInstructions" maxlength="300" placeholder="A little note for our flower makers…"></textarea>
@@ -148,10 +156,10 @@
             <p class="eyebrow">Your bouquet, your way</p>
             <h2>Price summary</h2>
             <div class="price-line"><span>Design & wrapping</span><span id="setup-price">₱250</span></div>
-            <div class="price-line"><span id="flower-price-label">5 satin ribbon flowers</span><span id="flower-price">₱625</span></div>
+            <div class="price-line"><span id="flower-price-label">Selected stems (5 Lily)</span><span id="flower-price">₱400</span></div>
             <div class="price-line included-line"><span>Wrapper, ribbon & note card</span><span>Included</span></div>
-            <div class="price-total"><strong>Estimated total</strong><strong id="custom-total">₱875</strong></div>
-            <p class="price-note" id="custom-pricing-note">Starter estimates are editable in js/main.js. Wrapper, ribbon, and note card are included.</p>
+            <div class="price-total"><strong>Estimated total</strong><strong id="custom-total">₱650</strong></div>
+            <p class="price-note" id="custom-pricing-note">Stem prices vary by flower. The ₱250 design and wrapping fee is included.</p>
             <button class="button button-dark custom-add-button" id="add-custom-bouquet" type="button">Add custom bouquet to cart <span aria-hidden="true">↗</span></button>
             <p class="made-to-order-note"><span aria-hidden="true">♡</span> Made to order by hand. We’ll confirm your details before it’s made.</p>
           </div>
@@ -164,7 +172,7 @@
     <footer class="site-footer">
       <div class="footer-main">
         <div class="footer-brand"><a class="wordmark footer-wordmark" href="index.html"><span class="wordmark-icon" aria-hidden="true">✿</span><span>The House of Petals<small>HANDMADE WITH HEART</small></span></a><p>Little handmade blooms for the people who make life bloom.</p><a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Follow along on Instagram ↗</a></div>
-        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html?v=round-fuzzy-20261205-4">All collections</a><a href="custom.html?v=custom-colors-20261205">Custom bouquets</a></div>
+        <div class="footer-column"><strong>EXPLORE</strong><a href="shop.html?v=round-fuzzy-20261205-4">All collections</a><a href="custom.html?v=custom-stem-options-v1">Custom bouquets</a></div>
         <div class="footer-column"><strong>HERE TO HELP</strong><a href="mailto:hello@thepetalhouse.ph">hello@thepetalhouse.ph</a><a href="index.html#about">Our story</a><span>Handmade with love in the Philippines</span></div>
         <div class="footer-note"><span aria-hidden="true">✿</span><p>A forever flower is a little reminder that love can bloom in all kinds of ways.</p></div>
       </div>

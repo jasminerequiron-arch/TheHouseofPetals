@@ -616,9 +616,32 @@ const collections = {
   },
 };
 
+const CUSTOM_STEM_OPTIONS = {
+  satin: [
+    { type: "lily", label: "Lily", price: 80 },
+    { type: "daisy", label: "Daisy", price: 50 },
+    { type: "tulips", label: "Tulips", price: 120 },
+    { type: "peonies", label: "Peonies", price: 150 },
+    { type: "stargazer", label: "Stargazer", price: 150 },
+    { type: "rose", label: "Rose", price: 80 },
+    { type: "sunflower", label: "Sunflower", price: 100 },
+  ],
+  fuzzy: [
+    { type: "carnation", label: "Carnation", price: 130 },
+    { type: "tiger-lily", label: "Tiger Lily", price: 100 },
+    { type: "sunflower", label: "Sunflower", price: 120 },
+    { type: "poppy", label: "Poppy", price: 80 },
+    { type: "gerbera", label: "Gerbera", price: 80 },
+    { type: "peonies", label: "Peonies", price: 150 },
+    { type: "daisy", label: "Daisy", price: 50 },
+    { type: "lavender", label: "Lavender", price: 50 },
+    { type: "stargazer", label: "Stargazer", price: 150 },
+    { type: "rose", label: "Rose", price: 80 },
+  ],
+};
 const CUSTOM_BOUQUET_PRICING = {
   designFee: 250,
-  perFlower: { satin: 125, fuzzy: 115, mixed: 130 },
+  legacyPerFlower: { satin: 125, fuzzy: 115, mixed: 130 },
 };
 const DELIVERY_ZONES = {
   metro_manila: { label: "Metro Manila", fee: 120 },
@@ -627,6 +650,36 @@ const DELIVERY_ZONES = {
 };
 const MINIMUM_LEAD_BUSINESS_DAYS = 3;
 const CHECKOUT_API_URL = window.PETAL_HOUSE_API_URL || "";
+
+function isValidCustomStemBreakdown(stems, flowerType, flowerCount) {
+  const options = CUSTOM_STEM_OPTIONS[flowerType];
+  if (!Array.isArray(stems) || stems.length === 0 || !options) return false;
+
+  const seen = new Set();
+  let total = 0;
+  for (const stem of stems) {
+    if (!stem || typeof stem !== "object" || Array.isArray(stem) ||
+        !Number.isInteger(stem.quantity) || stem.quantity < 1 || stem.quantity > 12 ||
+        !options.some((option) => option.type === stem.type) || seen.has(stem.type)) {
+      return false;
+    }
+    seen.add(stem.type);
+    total += stem.quantity;
+  }
+  return total === flowerCount;
+}
+
+function customStemDescription(customization) {
+  if (!Array.isArray(customization.stems)) {
+    const flowerName = { satin: "Satin ribbon", fuzzy: "Fuzzy wire", mixed: "Mixed-material" }[customization.flowerType];
+    return `${customization.flowerCount} ${flowerName.toLowerCase()} flowers`;
+  }
+  const options = CUSTOM_STEM_OPTIONS[customization.flowerType] || [];
+  return customization.stems.map((selection) => {
+    const stem = options.find((option) => option.type === selection.type);
+    return `${selection.quantity} ${stem?.label || selection.type}`;
+  }).join(", ");
+}
 
 const CART_STORAGE_KEY = "petal-house-cart";
 const productGrid = document.querySelector("#product-grid");
@@ -691,7 +744,13 @@ function readCart() {
           typeof item.customization.wrapperColor === "string" &&
           typeof item.customization.ribbonColor === "string" &&
           typeof item.customization.message === "string" &&
-          typeof item.customization.specialInstructions === "string"
+          typeof item.customization.specialInstructions === "string" &&
+          (!Object.hasOwn(item.customization, "stems") ||
+            isValidCustomStemBreakdown(
+              item.customization.stems,
+              item.customization.flowerType,
+              item.customization.flowerCount,
+            ))
         : products.some((product) => product.id === item.id)),
     );
   } catch (error) {
@@ -768,9 +827,8 @@ function renderCart() {
   cartItems.innerHTML = cart.map((item) => {
     if (item.type === "custom") {
       const details = item.customization;
-      const flowerName = { satin: "Satin ribbon", fuzzy: "Fuzzy wire", mixed: "Mixed-material" }[details.flowerType];
       const customDetails = [
-        `${details.flowerCount} ${flowerName.toLowerCase()} flowers`,
+        `Stems: ${escapeHtml(customStemDescription(details))}`,
         `Colors: ${details.flowerColors.map(escapeHtml).join(" · ")}`,
         `Wrapper: ${escapeHtml(details.wrapperColor)}`,
         `Ribbon: ${escapeHtml(details.ribbonColor)}`,
@@ -1002,12 +1060,38 @@ renderCart();
 
 const customForm = document.querySelector("#customization-form");
 if (customForm) {
-  const flowerLabels = { satin: "Satin ribbon", fuzzy: "Fuzzy wire", mixed: "Mixed-material" };
+  const flowerLabels = { satin: "Satin ribbon", fuzzy: "Fuzzy wire" };
   const flowerCountInput = document.querySelector("#flower-count");
   const flowerCountOutput = document.querySelector("#flower-count-output");
   const colorError = document.querySelector("#flower-color-error");
+  const stemOptionsContainer = document.querySelector("#stem-options");
+  const stemAllocationError = document.querySelector("#stem-allocation-error");
+  const stemAssignedCount = document.querySelector("#stem-assigned-count");
   const addCustomButton = document.querySelector("#add-custom-bouquet");
   let latestCustomization;
+
+  function renderStemOptions() {
+    const selectedFlowerType = customForm.querySelector('input[name="flowerType"]:checked')?.value;
+    stemOptionsContainer.replaceChildren(...Object.entries(CUSTOM_STEM_OPTIONS).map(([flowerType, stems]) => {
+      const group = document.createElement("div");
+      group.className = "stem-choice-list";
+      group.dataset.stemGroup = flowerType;
+      group.hidden = flowerType !== selectedFlowerType;
+      group.innerHTML = stems.map((stem, index) => `
+        <div class="stem-option">
+          <label class="stem-option-choice">
+            <input type="checkbox" data-stem-checkbox value="${stem.type}" ${index === 0 ? "checked" : ""}>
+            <span><strong>${stem.label}</strong><small>${formatPrice(stem.price)} per stem</small></span>
+          </label>
+          <label class="stem-quantity-control">
+            <span>Qty</span>
+            <input type="number" data-stem-quantity min="1" max="12" step="1" value="${index === 0 ? 5 : 1}" ${index === 0 ? "" : "disabled"} aria-label="${stem.label} quantity">
+          </label>
+        </div>
+      `).join("");
+      return group;
+    }));
+  }
 
   function getCustomization() {
     const flowerColors = [...customForm.querySelectorAll('input[name="flowerColors"]:checked')];
@@ -1015,22 +1099,46 @@ if (customForm) {
     const ribbon = customForm.querySelector('input[name="ribbonColor"]:checked');
     const flowerType = customForm.querySelector('input[name="flowerType"]:checked')?.value;
     const flowerCount = Number(flowerCountInput.value);
+    stemOptionsContainer.querySelectorAll("[data-stem-group]").forEach((group) => {
+      group.hidden = group.dataset.stemGroup !== flowerType;
+    });
+    const activeStemGroup = stemOptionsContainer.querySelector(`[data-stem-group="${flowerType}"]`);
+    const stems = activeStemGroup
+      ? [...activeStemGroup.querySelectorAll("[data-stem-checkbox]:checked")].map((checkbox) => ({
+        type: checkbox.value,
+        quantity: Number(checkbox.closest(".stem-option").querySelector("[data-stem-quantity]").value),
+      }))
+      : [];
+    const assignedStemCount = stems.reduce((total, stem) => total + (Number.isInteger(stem.quantity) ? stem.quantity : 0), 0);
     const colorNames = flowerColors.map((input) => input.value);
     const message = document.querySelector("#personal-message").value.trim();
     const specialInstructions = document.querySelector("#special-instructions").value.trim();
     const validColors = colorNames.length >= 1 && colorNames.length <= 3;
+    const validStemQuantities = stems.length > 0 && stems.every((stem) =>
+      Number.isInteger(stem.quantity) && stem.quantity >= 1 && stem.quantity <= 12);
+    const validStems = validStemQuantities && assignedStemCount === flowerCount;
 
     colorError.textContent = validColors
       ? ""
       : colorNames.length === 0
         ? "Choose at least one flower color."
         : "Choose up to three flower colors.";
-    addCustomButton.disabled = !validColors;
+    stemAssignedCount.textContent = `${assignedStemCount} of ${flowerCount} stems assigned`;
+    stemAllocationError.textContent = validStems
+      ? ""
+      : stems.length === 0
+        ? "Choose at least one stem type."
+        : !validStemQuantities
+          ? "Each selected stem type needs a quantity from 1 to 12."
+          : `Stem quantities must add up to ${flowerCount}. You have ${assignedStemCount} assigned.`;
+    addCustomButton.disabled = !validColors || !validStems;
 
     return {
       flowerType,
       flowerColors: flowerColors.map((input) => ({ name: input.value, color: input.dataset.color })),
       flowerCount,
+      stems,
+      validStems,
       wrapperColor: wrapper?.value,
       wrapperHex: wrapper?.dataset.color,
       ribbonColor: ribbon?.value,
@@ -1043,15 +1151,24 @@ if (customForm) {
 
   function updateCustomization() {
     latestCustomization = getCustomization();
-    const { flowerType, flowerColors, flowerCount, wrapperHex, ribbonHex } = latestCustomization;
-    const perFlower = CUSTOM_BOUQUET_PRICING.perFlower[flowerType];
-    const flowerTotal = perFlower * flowerCount;
+    const { flowerType, flowerColors, flowerCount, stems, wrapperHex, ribbonHex } = latestCustomization;
+    const stemOptions = CUSTOM_STEM_OPTIONS[flowerType];
+    const flowerTotal = stems.reduce((total, selection) => {
+      const stem = stemOptions.find((option) => option.type === selection.type);
+      return total + (stem && Number.isInteger(selection.quantity) && selection.quantity >= 1 && selection.quantity <= 12
+        ? stem.price * selection.quantity
+        : 0);
+    }, 0);
     const total = CUSTOM_BOUQUET_PRICING.designFee + flowerTotal;
     const typeLabel = flowerLabels[flowerType];
     const colorNames = flowerColors.map((color) => color.name);
+    const stemNames = stems.map((selection) => {
+      const stem = stemOptions.find((option) => option.type === selection.type);
+      return `${selection.quantity} ${stem.label}`;
+    }).join(", ");
 
-    flowerCountOutput.textContent = `${flowerCount} ${flowerCount === 1 ? "flower" : "flowers"}`;
-    document.querySelector("#flower-price-label").textContent = `${flowerCount} ${typeLabel.toLowerCase()} ${flowerCount === 1 ? "flower" : "flowers"}`;
+    flowerCountOutput.textContent = `${flowerCount} stems`;
+    document.querySelector("#flower-price-label").textContent = `Selected stems (${stemNames || "none"})`;
     document.querySelector("#flower-price").textContent = formatPrice(flowerTotal);
     document.querySelector("#custom-total").textContent = formatPrice(total);
 
@@ -1060,14 +1177,17 @@ if (customForm) {
       const bloom = document.createElement("span");
       bloom.className = "preview-bloom";
       bloom.textContent = "✿";
-      bloom.style.setProperty("--bloom-color", flowerColors[index % flowerColors.length].color);
+      bloom.style.setProperty("--bloom-color", flowerColors.length
+        ? flowerColors[index % flowerColors.length].color
+        : "#d7849b");
       return bloom;
     }));
     document.querySelector("#preview-wrapper").style.setProperty("--wrapper-color", wrapperHex);
     document.querySelector("#preview-ribbon").style.setProperty("--ribbon-color", ribbonHex);
-    document.querySelector("#preview-caption").textContent = `A ${typeLabel} bouquet in ${colorNames.join(" and ")}`;
+    document.querySelector("#preview-caption").textContent =
+      `A ${typeLabel} bouquet with ${stemNames || "your chosen stems"} in ${colorNames.join(" and ") || "your chosen colors"}`;
     document.querySelector("#custom-pricing-note").textContent =
-      `Starter estimate: ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design fee + ${formatPrice(CUSTOM_BOUQUET_PRICING.perFlower.satin)} per satin flower, ${formatPrice(CUSTOM_BOUQUET_PRICING.perFlower.fuzzy)} per fuzzy-wire flower, or ${formatPrice(CUSTOM_BOUQUET_PRICING.perFlower.mixed)} per mixed flower. Wrapper, ribbon, and note card are included. Update the pricing values in js/main.js before launch.`;
+      `Stem prices vary by flower. The ${formatPrice(CUSTOM_BOUQUET_PRICING.designFee)} design and wrapping fee is included. Assign quantities that add up to ${flowerCount} stems.`;
     document.querySelector("#message-count").textContent = String(document.querySelector("#personal-message").value.length);
     document.querySelector("#instructions-count").textContent = String(document.querySelector("#special-instructions").value.length);
     latestCustomization.price = total;
@@ -1080,16 +1200,24 @@ if (customForm) {
       updateCustomization();
     });
   });
-  customForm.addEventListener("change", updateCustomization);
+  renderStemOptions();
+  customForm.addEventListener("change", (event) => {
+    if (event.target.matches("[data-stem-checkbox]")) {
+      const quantityInput = event.target.closest(".stem-option").querySelector("[data-stem-quantity]");
+      quantityInput.disabled = !event.target.checked;
+    }
+    updateCustomization();
+  });
   customForm.addEventListener("input", updateCustomization);
   addCustomButton.addEventListener("click", () => {
-    if (!latestCustomization.validColors) return;
+    if (!latestCustomization.validColors || !latestCustomization.validStems) return;
 
     const cart = readCart();
     const customization = {
       flowerType: latestCustomization.flowerType,
       flowerColors: latestCustomization.flowerColors.map((color) => color.name),
       flowerCount: latestCustomization.flowerCount,
+      stems: latestCustomization.stems,
       wrapperColor: latestCustomization.wrapperColor,
       ribbonColor: latestCustomization.ribbonColor,
       message: latestCustomization.message,
@@ -1169,7 +1297,7 @@ function renderCheckout() {
       const unitPrice = item.type === "custom" ? item.price : product.price;
       const description = item.type === "custom"
         ? [
-          `${item.customization.flowerCount} ${escapeHtml(item.customization.flowerType)} flowers`,
+          `Stems: ${escapeHtml(customStemDescription(item.customization))}`,
           `Colors: ${item.customization.flowerColors.map(escapeHtml).join(" / ")}`,
           `Wrapper: ${escapeHtml(item.customization.wrapperColor)}`,
           `Ribbon: ${escapeHtml(item.customization.ribbonColor)}`,

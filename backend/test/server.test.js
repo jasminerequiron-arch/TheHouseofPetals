@@ -440,6 +440,85 @@ test("COBOL calculates custom bouquet pricing from selected flowers", async (t) 
   assert.equal(result.total, 1080);
 });
 
+test("custom bouquet checkout prices each selected stem and ignores client prices", async (t) => {
+  const { baseUrl } = await startTestServer(t);
+  const response = await postOrder(baseUrl, orderBody({
+    items: [{
+      type: "custom",
+      quantity: 1,
+      customization: {
+        flowerType: "satin",
+        flowerColors: ["White"],
+        flowerCount: 3,
+        stems: [
+          { type: "lily", quantity: 2 },
+          { type: "daisy", quantity: 1 },
+        ],
+        stemSubtotal: 1,
+        wrapperColor: "Warm cream",
+        ribbonColor: "Sage",
+        message: "",
+        specialInstructions: "",
+      },
+    }, {
+      type: "custom",
+      quantity: 1,
+      customization: {
+        flowerType: "fuzzy",
+        flowerColors: ["Pink"],
+        flowerCount: 3,
+        stems: [
+          { type: "carnation", quantity: 1 },
+          { type: "tiger-lily", quantity: 2 },
+        ],
+        stemSubtotal: 0,
+        wrapperColor: "Blush pink",
+        ribbonColor: "Rose",
+        message: "",
+        specialInstructions: "",
+      },
+    }],
+  }));
+  const result = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.equal(result.subtotal, 1040);
+  assert.equal(result.deliveryFee, 120);
+  assert.equal(result.total, 1160);
+});
+
+test("custom bouquet checkout rejects invalid stem types and mismatched totals", async (t) => {
+  const { baseUrl } = await startTestServer(t);
+  const customization = {
+    flowerType: "satin",
+    flowerColors: ["White"],
+    flowerCount: 3,
+    stems: [{ type: "rose", quantity: 2 }],
+    wrapperColor: "Warm cream",
+    ribbonColor: "Sage",
+    message: "",
+    specialInstructions: "",
+  };
+  const mismatchedResponse = await postOrder(baseUrl, orderBody({
+    items: [{ type: "custom", quantity: 1, customization }],
+  }));
+  assert.equal(mismatchedResponse.status, 400);
+  assert.match((await mismatchedResponse.json()).message, /add up to the selected bouquet total/);
+
+  const invalidTypeResponse = await postOrder(baseUrl, orderBody({
+    items: [{
+      type: "custom",
+      quantity: 1,
+      customization: {
+        ...customization,
+        stems: [{ type: "tiger-lily", quantity: 3 }],
+      },
+    }],
+  }));
+  assert.equal(invalidTypeResponse.status, 400);
+  assert.match((await invalidTypeResponse.json()).message, /stem or its quantity is invalid/);
+});
+
 test("invalid checkout fields are rejected before processing", async (t) => {
   const { baseUrl } = await startTestServer(t);
   const response = await postOrder(baseUrl, orderBody({

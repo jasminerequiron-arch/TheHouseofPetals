@@ -60,7 +60,7 @@ The admin page and customer-storefront catalog connection have not been added ye
 
 ## 4. Set prices and delivery rates before launch
 
-- Custom bouquet design and per-flower rates are starter estimates. Change these in both places so the website estimate and COBOL calculation stay in sync: `CUSTOM_BOUQUET_PRICING` in `js/main.js`, and `setup-fee` / `per-flower-rate` in `backend/order_processor.cbl`.
+- Custom bouquets keep a ₱250 design fee; stem prices are calculated from the server-side `CUSTOM_STEM_PRICES` in `backend/server.js`. Keep its display mirror, `CUSTOM_STEM_OPTIONS` in `js/main.js`, in sync. The COBOL processor adds the trusted stem subtotal to its `setup-fee`; legacy saved bouquets retain their original per-flower rates.
 - Product prices are stored in the backend catalog (or `backend/product-seed.json` for a fresh store).
 - Delivery zones and fees: `DELIVERY_ZONES` in `js/main.js`, and the `order-zone` `EVALUATE` in `backend/order_processor.cbl`.
 - Initial product stock: `backend/inventory-seed.json` and `backend/product-seed.json`. They are copied into the order store on the first API run.
