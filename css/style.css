@@ -231,6 +231,20 @@ h2 { font-size: clamp(34px, 4vw, 47px); line-height: 1.15; }
 .cream-dot { background: #ead9bb; }
 .rose-dot { background: #c97b88; }
 .champagne-dot { background: #c7a46d; }
+.white-dot { background: #fff; }
+.matcha-dot { background: #a8b879; }
+.purple-dot { background: #80529c; }
+.light-purple-dot { background: #c4a6d8; }
+.light-blue-dot { background: #9bcff0; }
+.royal-blue-dot { background: #2856a4; }
+.pink-dot { background: #d7849b; }
+.light-pink-dot { background: #f2c4d2; }
+.red-wine-dot { background: #792f46; }
+.brown-dot { background: #8b5e3c; }
+.beige-dot { background: #d7c3a1; }
+.orange-dot { background: #e58942; }
+.yellow-dot { background: #f0c84b; }
+.black-dot { background: #292728; }
 .field-error { display: block; min-height: 16px; margin-top: 7px; color: #a64e55; font-size: 9px; }
 .flower-count-control { max-width: 430px; padding: 4px 5px; }
 .flower-count-control input { width: 100%; accent-color: var(--rose-dark); cursor: pointer; }

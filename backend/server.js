@@ -32,7 +32,23 @@ const PAYMENT_CODES = {
   cash_on_delivery: "CASH_ON_DELIVERY",
 };
 const CUSTOM_FLOWER_TYPES = new Set(["satin", "fuzzy", "mixed"]);
-const FLOWER_COLORS = new Set(["Blush", "Buttercream", "Lilac", "Sage", "Cream", "Rose"]);
+const FLOWER_COLORS = new Set([
+  "White",
+  "Cream",
+  "Matcha",
+  "Purple",
+  "Light Purple",
+  "Light Blue",
+  "Royal Blue",
+  "Pink",
+  "Light Pink",
+  "Red Wine",
+  "Brown",
+  "Beige",
+  "Orange",
+  "Yellow",
+  "Black",
+]);
 const WRAPPER_COLORS = new Set(["Blush pink", "Warm cream", "Soft sage", "Dusty lilac"]);
 const RIBBON_COLORS = new Set(["Rose", "Sage", "Champagne", "Lilac"]);
 const DELIVERY_ZONES = {

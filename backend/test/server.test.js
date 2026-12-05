@@ -423,7 +423,7 @@ test("COBOL calculates custom bouquet pricing from selected flowers", async (t) 
       quantity: 1,
       customization: {
         flowerType: "mixed",
-        flowerColors: ["Blush", "Lilac"],
+        flowerColors: ["White", "Matcha"],
         flowerCount: 5,
         wrapperColor: "Warm cream",
         ribbonColor: "Sage",
