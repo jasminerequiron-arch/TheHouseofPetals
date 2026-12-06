@@ -1,86 +1,203 @@
-# TheHouseofPetals
+# The House of Petals
 
-## The House of Petals
+The House of Petals is a static, minimalist storefront for handmade satin-ribbon and fuzzy-wire flowers. It uses plain HTML, CSS, and JavaScript, with an Express API and GnuCOBOL order processor for server-side checkout calculations and inventory validation.
 
-A handmade flower storefront for satin ribbon and fuzzy-wire bouquets. The frontend is plain HTML, CSS, and JavaScript for GitHub Pages; checkout orders are sent to a separate Express API, which runs the order calculations and inventory checks in COBOL.
+## Current implementation status
 
-## 1. What is included
+### Implemented
 
-- `index.html` — homepage and collection highlights
-- `shop.html` — Shop All and collection filters for Satin Ribbon, Fuzzy Wire, mini bouquets, customized bouquets, and gift sets
-- `custom.html` — live custom-bouquet preview and price estimate
-- `cart.html` — localStorage cart, quantity controls, stock checks, and subtotal
-- `checkout.html` — customer, delivery, and payment details
-- `backend/server.js` — Express health and checkout endpoints
-- `backend/order_processor.cbl` — COBOL checkout validation, product price calculations, delivery fees, and inventory checks
-- `backend/product-seed.json` — initial persistent product catalog
+- Pastel pink, white, and cream storefront pages:
+  - Homepage
+  - Shop All
+  - Custom bouquets
+  - Our story
+  - Shopping cart
+  - Checkout
+- Custom-bouquet selection and local cart behavior with `localStorage`.
+- Express API for health, inventory, product catalog, and checkout requests.
+- Persistent JSON product catalog and inventory in `backend/data/store.json`.
+- Public product read endpoints.
+- Protected product creation, editing, and deletion endpoints using HTTP Basic authentication.
+- Server-side product and image input validation.
+- COBOL checkout processing for required fields, delivery dates and zones, payment codes, product prices, custom-bouquet prices, delivery fees, and stock availability.
+- Atomic writes and serialized mutations for the existing JSON order store.
+- Backend tests covering product CRUD, catalog reads, checkout calculations, stock deductions, concurrent orders, and out-of-stock rejection.
 
-The flower artwork is currently custom SVG/CSS illustration. Replace it with your own product photography when you have product photos. The homepage review area is a placeholder for real customer feedback; add reviews only after receiving them and getting permission to share.
+### Not yet implemented
 
-The contact email and Instagram link are also examples. Replace them with the shop's real contact and social accounts before launch.
+- No protected `admin.html` or JavaScript admin interface exists in the frontend.
+- The existing Shop All page does **not** load products from `GET /api/products`. It still renders the product array in `js/main.js`, then refreshes stock values from `/api/inventory`.
+- No payment provider or payment-collection integration exists. Checkout records the selected GCash, bank-transfer, or cash-on-delivery method; it does not process a payment.
+- Delivery fees are placeholder rates and require confirmation before launch.
+- Contact details and social-account links shown in the storefront are website content and should be confirmed.
+- Production hosting, HTTPS, a production database, a persistent API volume, and real secret management remain deployment tasks.
+- The frontend and API must be deployed together with matching origins and API configuration.
 
-## 2. Run the website locally
+## Project folder structure
 
-You need Node.js 20 or newer, npm, and GnuCOBOL 3 or newer.
+```text
+TheHouseofPetals/
+├── index.html
+├── shop.html
+├── custom.html
+├── story.html
+├── cart.html
+├── checkout.html
+├── css/
+│   └── style.css
+├── js/
+│   ├── config.js
+│   └── main.js
+├── assets/
+│   └── story-collage.png
+├── backend/
+│   ├── server.js
+│   ├── order_processor.cbl
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── product-seed.json
+│   ├── inventory-seed.json
+│   ├── data/
+│   │   └── store.json
+│   ├── build/
+│   │   └── order_processor
+│   └── test/
+│       └── server.test.js
+└── README.md
+```
 
-In a terminal at the project root:
+`backend/build/order_processor` is generated from `backend/order_processor.cbl` when the server starts or when the test suite compiles COBOL.
+
+## Product storage and catalog API
+
+The first API run creates `backend/data/store.json` from `backend/product-seed.json` and `backend/inventory-seed.json`. The store contains:
+
+- `version`
+- Product records
+- Inventory keyed by product ID
+- Received order records
+
+Product mutations are serialized within the Express process and written atomically to `store.json`. For production, the README's current JSON-store model needs a persistent private volume and should be replaced or extended for a transactional database when running multiple API instances.
+
+Public endpoints:
+
+- `GET /api/health`
+- `GET /api/products`
+- `GET /api/products/:productId`
+- `GET /api/inventory`
+
+Protected product endpoints:
+
+- `POST /api/products`
+- `PATCH /api/products/:productId`
+- `DELETE /api/products/:productId`
+
+The create, edit, and delete routes require HTTP Basic authentication. The API fails closed with `503` when `ADMIN_USERNAME` or `ADMIN_PASSWORD` is not configured and returns `401` for invalid credentials.
+
+Product records support name, description, category, material, price, stock, and image data. The API validates categories, materials, whole-number prices, stock limits, text lengths, and product fields. Uploaded images must be PNG, JPEG, or WebP data and no larger than 1 MB.
+
+Backend tests cover product creation, editing, deletion, invalid input, missing credentials, public catalog reads, and COBOL pricing of newly created catalog items.
+
+## COBOL checkout and inventory process
+
+Checkout is handled by `POST /api/checkout`:
+
+1. Express reads the persisted product catalog and inventory.
+2. The server validates customer and delivery details, delivery date, delivery zone, payment method, item quantities, custom-bouquet choices, and product variants.
+3. Express builds normalized checkout input and sends the product prices and available stock to COBOL.
+4. GnuCOBOL independently checks required values and dates, delivery zone, payment code, product quantity and stock, custom-bouquet flower count and material, and custom-bouquet setup and stem values.
+5. COBOL calculates product or custom-bouquet line totals, delivery fees, and the order total.
+6. COBOL returns the subtotal, delivery fee, total, and remaining stock.
+7. Express verifies the COBOL output and atomically persists the order and updated inventory.
+
+Out-of-stock checkout requests return an error and do not change persisted inventory. The mutation queue also prevents concurrent Express checkout requests from consuming the same stock in the same process.
+
+The frontend does not supply a trusted product price or delivery fee to the calculation. Product variants and custom-bouquet display prices should remain synchronized with their server-side catalog or stem-pricing definitions.
+
+## Installation
+
+Requirements:
+
+- Node.js 20 or newer
+- npm
+- GnuCOBOL 3 or newer
+- `cobc` available on the API server's `PATH`
+
+Install the backend dependencies:
 
 ```bash
 npm install --prefix backend
+```
+
+## Environment configuration
+
+Set the following variables only in the API environment:
+
+- `ADMIN_USERNAME` - Basic-auth username for protected product mutation routes
+- `ADMIN_PASSWORD` - Basic-auth password for protected product mutation routes
+- `PETAL_HOUSE_DATA_DIR` - optional private persistent directory; defaults to `backend/data`
+- `COBOL_COMPILER` - optional COBOL compiler command; defaults to `cobc`
+- `FRONTEND_ORIGIN` - optional exact static-site origin for CORS restrictions
+- `PORT` - optional API port; defaults to `3001`
+
+Do not store admin credentials in `js/config.js`, HTML, or committed source files. Use HTTPS for a deployed API.
+
+`js/config.js` sets the frontend API base URL. The default local value is `http://localhost:3001`; production deployment requires a real hosted HTTPS API URL.
+
+## Start locally
+
+Terminal 1 - start the API:
+
+```bash
+export ADMIN_USERNAME="your configured username"
+export ADMIN_PASSWORD="your configured password"
 npm start --prefix backend
 ```
 
-The API compiles the COBOL program on startup and listens on `http://localhost:3001`. In a second terminal, serve the static frontend:
+The API listens on `http://localhost:3001` by default.
+
+Terminal 2 - serve the static frontend:
 
 ```bash
 python3 -m http.server 5500
 ```
 
-Open `http://localhost:5500`. The frontend API URL is set in [js/config.js](./js/config.js); the local default points to `http://localhost:3001`.
+Open `http://localhost:5500`.
 
-Run the backend and COBOL integration tests with:
+For a local frontend on a different port or hostname, update `js/config.js` only if the API URL is not still `http://localhost:3001`.
+
+## Testing
+
+Run the backend and COBOL integration suite:
 
 ```bash
 npm test --prefix backend
 ```
 
-The API health check is `GET http://localhost:3001/api/health`.
+The suite starts temporary API instances, compiles and invokes COBOL, and uses temporary JSON stores. The relevant test coverage includes:
 
-## 3. Product catalog API and admin access
+- Health and public catalog endpoints
+- Admin authentication and disabled-admin behavior
+- Product create, patch, delete, and validation
+- Product and custom-bouquet checkout totals
+- Product variants and bill-count options
+- Delivery fees
+- Stock persistence and concurrent order safety
+- Invalid checkout input
 
-- `GET /api/products` and `GET /api/products/:productId` return the persisted catalog and are public so the customer storefront can display it.
-- `POST /api/products`, `PATCH /api/products/:productId`, and `DELETE /api/products/:productId` change the catalog and require HTTP Basic authentication.
-- `GET /api/inventory` continues to return current stock.
+No frontend browser automation suite is currently included.
 
-Configure `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the API host's environment before using the protected routes. If either is missing, product changes fail closed with `503`. Use HTTPS for any deployed admin access. Product input is validated by the API; uploaded images must be PNG, JPEG, or WebP and at most 1 MB. Product records and image data are saved in the private JSON store, not browser storage.
+## Deployment and remaining integrations
 
-COBOL now calculates product line totals using the price looked up from the backend catalog. The browser does not supply the trusted price, and COBOL still checks stock and returns updated inventory. Product price changes therefore do not require editing a COBOL price list.
+1. Publish the static frontend root to the selected static host.
+2. Deploy `backend/` to a Node.js host with GnuCOBOL installed.
+3. Supply a private persistent directory through `PETAL_HOUSE_DATA_DIR`.
+4. Configure the admin username and password through the API host's environment.
+5. Set `FRONTEND_ORIGIN` to the exact deployed frontend origin.
+6. Set `window.PETAL_HOUSE_API_URL` in `js/config.js` to the deployed API origin, without a trailing path.
+7. Back up `store.json` before migrations or test resets.
+8. Confirm real delivery zones and fees.
+9. Integrate a real payment provider when payment processing is required.
+10. Replace the JSON store with a transactional shared database if the API will run as multiple instances.
 
-Products with selectable prices, such as money bouquets by bill count, use `priceOptions` in `backend/product-seed.json` and a matching display entry in `js/main.js`. The product's `price` is its lowest option; checkout validates the chosen option against the backend catalog and charges its server-side price.
-
-The admin page and customer-storefront catalog connection have not been added yet. The current Shop All view continues to use its original JavaScript catalog until that frontend step is completed.
-
-## 4. Set prices and delivery rates before launch
-
-- Custom bouquets keep a ₱250 design fee; stem prices are calculated from the server-side `CUSTOM_STEM_PRICES` in `backend/server.js`. Keep its display mirror, `CUSTOM_STEM_OPTIONS` in `js/main.js`, in sync. The COBOL processor adds the trusted stem subtotal to its `setup-fee`; legacy saved bouquets retain their original per-flower rates.
-- Product prices are stored in the backend catalog (or `backend/product-seed.json` for a fresh store).
-- Delivery zones and fees: `DELIVERY_ZONES` in `js/main.js`, and the `order-zone` `EVALUATE` in `backend/order_processor.cbl`.
-- Initial product stock: `backend/inventory-seed.json` and `backend/product-seed.json`. They are copied into the order store on the first API run.
-
-Orders change the saved inventory. Back up the order store before resetting a test environment.
-
-## 5. Host the frontend and API separately
-
-1. Publish the project root as the GitHub Pages source. It is a static site and does not need a build step.
-2. Deploy `backend/` to a Node.js host that also has GnuCOBOL installed.
-3. Configure `FRONTEND_ORIGIN` on the API host to the exact frontend origin, such as `https://your-name.github.io`. The API allows all origins by default for local development; set this variable for deployment.
-4. Set `window.PETAL_HOUSE_API_URL` in `js/config.js` to the hosted API base URL, including `https://` and without a trailing path. Do not put credentials in this public frontend file.
-5. Give the API host a persistent `PETAL_HOUSE_DATA_DIR` and keep the service to one running instance. The current JSON order store uses atomic file writes and serializes orders within one process; multi-instance production hosting needs a shared transactional database.
-
-The order store contains customer contact and delivery details. Keep its persistent volume private. The API does not expose saved orders through a public read endpoint.
-
-## 6. Payment and shipping notes
-
-Checkout records the selected GCash, bank transfer, or cash-on-delivery method. It does not collect card details or call a payment provider; payment instructions must be confirmed separately until a payment integration is added. Delivery fees are clearly marked placeholders until the shop's real zone rates are supplied.
-
-The checkout API accepts `POST /api/checkout`. The server validates the customer, date, delivery area, payment method, and item choices, then sends normalized order data to COBOL. COBOL recalculates the total and checks stock; the browser's displayed prices are not trusted. Successful responses include an order reference, subtotal, delivery fee, total, and received status.
+There is currently no admin frontend to deploy. The backend mutation endpoints are implemented and passing tests, but an admin page must still be added before the product-management workflow is available through the website.
