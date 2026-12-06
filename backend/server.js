@@ -89,9 +89,9 @@ const RIBBON_COLORS = new Set([
   "Lilac",
 ]);
 const DELIVERY_ZONES = {
-  metro_manila: { code: "METRO_MANILA", fee: 120 },
-  nearby_provinces: { code: "NEARBY_PROVINCES", fee: 180 },
-  other_areas: { code: "OTHER_AREAS", fee: 250 },
+  pasig_city: { code: "PASIG_CITY", fee: 120 },
+  nearby_cities: { code: "NEARBY_CITIES", fee: 170 },
+  other_metro_manila: { code: "OTHER_METRO_MANILA", fee: 200 },
 };
 const INVENTORY_SEED = JSON.parse(fs.readFileSync(INVENTORY_SEED_PATH, "utf8"));
 const PRODUCT_SEED = JSON.parse(fs.readFileSync(PRODUCT_SEED_PATH, "utf8"));
@@ -828,7 +828,7 @@ function createApp(options = {}) {
       response.set("Access-Control-Allow-Origin", allowedOrigin);
       response.vary("Origin");
     }
-    response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    response.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     response.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     if (request.method === "OPTIONS") {
       response.sendStatus(204);

@@ -13,8 +13,10 @@ The House of Petals is a static, minimalist storefront for handmade satin-ribbon
   - Our story
   - Shopping cart
   - Checkout
+- Admin product dashboard at `admin.html` for runtime Basic-auth login, catalog viewing, product creation, editing, and deletion.
 - Custom-bouquet selection and local cart behavior with `localStorage`.
 - Express API for health, inventory, product catalog, and checkout requests.
+- Shop All loads the catalog from `GET /api/products` when the API is configured, and falls back to the bundled catalog when it is unavailable.
 - Persistent JSON product catalog and inventory in `backend/data/store.json`.
 - Public product read endpoints.
 - Protected product creation, editing, and deletion endpoints using HTTP Basic authentication.
@@ -23,10 +25,10 @@ The House of Petals is a static, minimalist storefront for handmade satin-ribbon
 - Atomic writes and serialized mutations for the existing JSON order store.
 - Backend tests covering product CRUD, catalog reads, checkout calculations, stock deductions, concurrent orders, and out-of-stock rejection.
 
-### Not yet implemented
+### Deployment limitations and external integrations
 
-- No protected `admin.html` or JavaScript admin interface exists in the frontend.
-- The existing Shop All page does **not** load products from `GET /api/products`. It still renders the product array in `js/main.js`, then refreshes stock values from `/api/inventory`.
+- The admin page is a static frontend file; product mutations are protected by the API, but the page itself is not served behind server-side authentication. Credentials are held in page memory and sent in Basic-auth request headers.
+- Shop All uses the backend catalog only when the API URL is configured and the API is reachable. Otherwise, it continues with the bundled fallback catalog.
 - No payment provider or payment-collection integration exists. Checkout records the selected GCash, bank-transfer, or cash-on-delivery method; it does not process a payment.
 - Delivery fees are placeholder rates and require confirmation before launch.
 - Contact details and social-account links shown in the storefront are website content and should be confirmed.
@@ -43,11 +45,14 @@ TheHouseofPetals/
 ├── story.html
 ├── cart.html
 ├── checkout.html
+├── admin.html
 ├── css/
-│   └── style.css
+│   ├── style.css
+│   └── admin.css
 ├── js/
 │   ├── config.js
-│   └── main.js
+│   ├── main.js
+│   └── admin.js
 ├── assets/
 │   └── story-collage.png
 ├── backend/
@@ -97,6 +102,10 @@ The create, edit, and delete routes require HTTP Basic authentication. The API f
 Product records support name, description, category, material, price, stock, and image data. The API validates categories, materials, whole-number prices, stock limits, text lengths, and product fields. Uploaded images must be PNG, JPEG, or WebP data and no larger than 1 MB.
 
 Backend tests cover product creation, editing, deletion, invalid input, missing credentials, public catalog reads, and COBOL pricing of newly created catalog items.
+
+The admin page uses the existing product endpoints and persisted catalog. It verifies Basic-auth credentials through the protected product API without storing them in browser storage, then reads the public catalog and inventory endpoints. Images selected in the form are sent as PNG, JPEG, or WebP data, limited to 1 MB by the interface and revalidated by the API.
+
+Shop All requests `GET /api/products` when the API URL is configured. Products created or changed in the dashboard appear there when the page loads and the API is reachable. If the API is unavailable or not configured, the page displays the bundled JavaScript catalog instead. The customer cart remains in browser `localStorage`; checkout still validates current products, prices, and stock through the API and COBOL.
 
 ## COBOL checkout and inventory process
 
@@ -163,6 +172,7 @@ python3 -m http.server 5500
 ```
 
 Open `http://localhost:5500`.
+The product dashboard is available at `http://localhost:5500/admin.html`. Sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` values configured for the API.
 
 For a local frontend on a different port or hostname, update `js/config.js` only if the API URL is not still `http://localhost:3001`.
 
@@ -200,4 +210,4 @@ No frontend browser automation suite is currently included.
 9. Integrate a real payment provider when payment processing is required.
 10. Replace the JSON store with a transactional shared database if the API will run as multiple instances.
 
-There is currently no admin frontend to deploy. The backend mutation endpoints are implemented and passing tests, but an admin page must still be added before the product-management workflow is available through the website.
+The static admin page is available at `/admin.html` when the frontend is hosted. Product mutations remain protected by the API; use HTTPS in deployment. The page itself is not server-side protected, so host-level access restrictions can be added if the page should not be publicly reachable.

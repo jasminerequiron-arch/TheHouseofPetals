@@ -1,4 +1,4 @@
-const products = [
+let products = [
   {
     id: "pink-fairy",
     name: "Pink Fairy",
@@ -653,10 +653,31 @@ const collections = {
     title: "Fuzzy wire flowers.",
     description: "Playful, colorful fuzzy-wire blooms with a little extra personality.",
   },
-  "gift-sets": {
-    title: "Other Bouquet.",
-    description: "Handmade bouquets with a little something extra.",
+  "mini-bouquets": {
+    title: "Mini bouquets.",
+    description: "Small handmade bouquets with a little note of joy.",
   },
+  "customized-bouquets": {
+    title: "Customized bouquets.",
+    description: "Thoughtful bouquets made to feel like yours.",
+  },
+  "mixed-bouquets": {
+    title: "Mixed bouquets.",
+    description: "A colorful mix of handmade flowers from our worktable.",
+  },
+  "gift-sets": {
+    title: "Gift sets.",
+    description: "Handmade bouquets and little gifts for someone special.",
+  },
+};
+
+const productCategoryLabels = {
+  "satin-ribbon": "Satin Ribbon Flowers",
+  "fuzzy-wire": "Fuzzy Wire Flowers",
+  "mini-bouquets": "Mini Bouquets",
+  "customized-bouquets": "Customized Bouquets",
+  "mixed-bouquets": "Mixed Bouquets",
+  "gift-sets": "Gift Sets",
 };
 
 const CUSTOM_STEM_OPTIONS = {
@@ -691,9 +712,10 @@ const CUSTOM_BOUQUET_STYLE_LABELS = {
   "layered-style": "Layered Style",
 };
 const DELIVERY_ZONES = {
-  metro_manila: { label: "Metro Manila", fee: 120 },
-  nearby_provinces: { label: "Nearby provinces", fee: 180 },
-  other_areas: { label: "Other areas in the Philippines", fee: 250 },
+  pasig_city: { label: "Pasig City", fee: 120 },
+  nearby_cities: { label: "Nearby Cities", fee: 170 },
+  other_metro_manila: { label: "Other Metro Manila Cities", fee: 200 },
+  outside_metro_manila: { label: "Outside Metro Manila", fee: 0 },
 };
 const MINIMUM_LEAD_BUSINESS_DAYS = 3;
 const CHECKOUT_API_URL = window.PETAL_HOUSE_API_URL || "";
@@ -1026,7 +1048,7 @@ function productCardMarkup(product) {
 }
 
 function renderStyleSections(listedProducts) {
-  return [
+  const styleSectionsMarkup = [
     { id: "layered-style", title: "Layered Style" },
     { id: "round-bouquet", title: "Round Bouquet" },
   ].map(({ id, title }) => {
@@ -1040,6 +1062,11 @@ function renderStyleSections(listedProducts) {
       </section>
     `;
   }).join("");
+  const unstyledProducts = listedProducts.filter((product) =>
+    !["layered-style", "round-bouquet"].includes(product.style));
+  return styleSectionsMarkup + (unstyledProducts.length
+    ? `<section class="shop-style-section"><h2>Other blooms</h2><div class="product-grid shop-product-grid">${unstyledProducts.map(productCardMarkup).join("")}</div></section>`
+    : "");
 }
 
 function renderProducts() {
@@ -1051,11 +1078,13 @@ function renderProducts() {
   if (shopPage) {
     const collection = collections[selectedCollection];
     const showStyleSections = ["fuzzy-wire", "satin-ribbon"].includes(selectedCollection);
+    const hasStyleGroups = listedProducts.some((product) =>
+      ["layered-style", "round-bouquet"].includes(product.style));
     document.querySelector("#shop-title").textContent = collection.title;
     document.querySelector("#shop-description").textContent = collection.description;
-    styleSections.hidden = !showStyleSections;
-    styleSections.innerHTML = showStyleSections ? renderStyleSections(listedProducts) : "";
-    productGrid.hidden = showStyleSections;
+    styleSections.hidden = !showStyleSections || !hasStyleGroups;
+    styleSections.innerHTML = !styleSections.hidden ? renderStyleSections(listedProducts) : "";
+    productGrid.hidden = !styleSections.hidden;
     document.querySelector("#collection-filters").innerHTML = [
       ["all", "Shop all"],
       ...Object.entries(collections)
@@ -1403,7 +1432,7 @@ function renderCheckout() {
     deliveryZone.innerHTML = Object.entries(DELIVERY_ZONES).map(([key, zone]) =>
       `<option value="${key}">${escapeHtml(zone.label)} — ${formatPrice(zone.fee)}*</option>`,
     ).join("");
-    deliveryZone.value = DELIVERY_ZONES[previousSelection] ? previousSelection : "metro_manila";
+    deliveryZone.value = DELIVERY_ZONES[previousSelection] ? previousSelection : "pasig_city";
     checkoutDeliveryOptionsReady = true;
   }
 
@@ -1442,19 +1471,27 @@ function renderCheckout() {
       </div>
     `;
 
-  const selectedZone = DELIVERY_ZONES[deliveryZone.value] || DELIVERY_ZONES.metro_manila;
-  const deliveryFee = selectedZone.fee;
+  const selectedZone = DELIVERY_ZONES[deliveryZone.value];
+
+  const deliveryFee = selectedZone ? selectedZone.fee : 0;
+  const unsupportedArea = !selectedZone || deliveryZone.value === "outside_metro_manila";
   document.querySelector("#checkout-subtotal").textContent = formatPrice(subtotal);
   document.querySelector("#delivery-fee").textContent = formatPrice(deliveryFee);
   document.querySelector("#checkout-total").textContent = formatPrice(subtotal + deliveryFee);
-  document.querySelector("#delivery-estimate-label").textContent = `${selectedZone.label} · placeholder rate`;
+  document.querySelector("#delivery-estimate-label").textContent = unsupportedArea
+  ? "Contact the shop for delivery arrangements"
+  : `${selectedZone.label} · delivery fee`;
   document.querySelector("#checkout-stock-warning").textContent = stockIssues.length
     ? "Your cart includes a quantity above available stock. Update the cart before placing an order."
     : "";
-  placeOrderButton.disabled = cart.length === 0 || stockIssues.length > 0;
-  if (cart.length === 0) {
-    checkoutStatus.textContent = orderConfirmationMessage || "Your cart is empty. Add a flower before checking out.";
-  }
+  placeOrderButton.disabled = cart.length === 0 || stockIssues.length > 0 || unsupportedArea;
+ if (unsupportedArea) {
+  checkoutStatus.textContent = "For deliveries outside Metro Manila, please contact The House of Petals.";
+}
+
+if (cart.length === 0) {
+  checkoutStatus.textContent = orderConfirmationMessage || "Your cart is empty. Add a flower before checking out.";
+}
 }
 
 async function syncInventory() {
@@ -1480,6 +1517,38 @@ async function syncInventory() {
   } catch (error) {
     console.error("Could not load live inventory.", error);
     showToast("Live stock could not be loaded. The API will check availability again at checkout.", true);
+  }
+}
+
+async function syncProductCatalog() {
+  if (!productGrid || !CHECKOUT_API_URL.trim()) return;
+
+  try {
+    const response = await fetch(`${CHECKOUT_API_URL.replace(/\/$/, "")}/api/products`);
+    if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+    const result = await response.json();
+    if (!Array.isArray(result.products) || result.products.some((product) =>
+      !product || typeof product.id !== "string" || typeof product.name !== "string" ||
+      typeof product.description !== "string" || typeof product.category !== "string" ||
+      typeof product.material !== "string" || !Number.isSafeInteger(product.price) ||
+      !Number.isSafeInteger(product.stock))) {
+      throw new Error("The catalog service returned invalid product data.");
+    }
+
+    products = result.products.map((product) => ({
+      ...product,
+      collection: product.category,
+      tag: product.tag || (productCategoryLabels[product.category] || product.category).toUpperCase(),
+      art: product.art || (product.category === "gift-sets" ? "gift" :
+        product.category === "mini-bouquets" ? "mini" :
+          product.category === "customized-bouquets" ? "custom" : "rose"),
+    }));
+    renderProducts();
+    renderCart();
+    renderCheckout();
+  } catch (error) {
+    console.error("Could not load the live product catalog.", error);
+    showToast("The live catalog could not be loaded. Showing the saved storefront catalog instead.", true);
   }
 }
 
@@ -1565,4 +1634,5 @@ if (checkoutForm) {
   renderCheckout();
 }
 
-syncInventory();
+if (productGrid) syncProductCatalog().finally(syncInventory);
+else syncInventory();

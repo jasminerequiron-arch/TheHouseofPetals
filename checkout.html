@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=money-bouquets-v1">
-    <script src="js/config.js" defer></script>
+    <script src="js/config.js?v=delivery-update-1" defer></script>
     <script src="js/main.js?v=money-bouquets-v1" defer></script>
   </head>
   <body class="checkout-page">
@@ -45,7 +45,7 @@
           <div class="checkout-section-heading"><span>01</span><h2>Your details</h2></div>
           <div class="form-grid">
             <label class="form-field"><span>Full name</span><input name="customerName" type="text" autocomplete="name" maxlength="100" required placeholder="Name of the person receiving the order"></label>
-            <label class="form-field"><span>Contact number</span><input name="contactNumber" type="tel" inputmode="tel" autocomplete="tel" minlength="7" maxlength="20" pattern="[0-9+() -]{7,20}" required placeholder="+63 9XX XXX XXXX"></label>
+            <label class="form-field"><span>Contact number</span><input name="contactNumber" type="tel" inputmode="tel" autocomplete="tel" minlength="7" maxlength="20" pattern="[\d+\(\)\s\-]{7,20}" required placeholder="+63 9XX XXX XXXX"></label>
             <label class="form-field full-field"><span>Email address</span><input name="email" type="email" autocomplete="email" maxlength="160" required placeholder="you@example.com"></label>
           </div>
 
@@ -55,9 +55,10 @@
             <label class="form-field full-field"><span>City, municipality, or province</span><input name="cityRegion" type="text" autocomplete="address-level2" maxlength="100" required placeholder="Where should we send your flowers?"></label>
             <label class="form-field"><span>Delivery area</span>
               <select id="delivery-zone" name="deliveryZone" required>
-                <option value="metro_manila">Metro Manila</option>
-                <option value="nearby_provinces">Nearby provinces</option>
-                <option value="other_areas">Other areas in the Philippines</option>
+                <option value="pasig_city">Pasig City — ₱120</option>
+                <option value="nearby_cities">Nearby Cities — ₱170</option>
+                <option value="other_metro_manila">Other Metro Manila Cities — ₱200</option>
+                <option value="outside_metro_manila">Outside Metro Manila — Contact the Shop</option>
               </select>
             </label>
             <label class="form-field"><span>Preferred delivery date</span><input id="delivery-date" name="deliveryDate" type="date" required aria-describedby="delivery-date-help"></label>
@@ -84,7 +85,7 @@
           <div class="checkout-price-lines">
             <div class="checkout-price-row"><span>Subtotal</span><strong id="checkout-subtotal">₱0</strong></div>
             <div class="checkout-price-row delivery-price-row"><span id="delivery-estimate-label">Metro Manila · placeholder rate</span><strong id="delivery-fee">₱120</strong></div>
-            <p class="delivery-placeholder-note">* Example zone fees. Update the editable rates before launch; the final backend will validate the selected delivery area.</p>
+            <p class="delivery-placeholder-note">* Delivery fees depend on your selected location. The applicable delivery charge will be added to your order total.</p>
             <p class="checkout-stock-warning" id="checkout-stock-warning" role="status"></p>
             <div class="checkout-grand-total"><strong>Total</strong><strong id="checkout-total">₱120</strong></div>
           </div>
@@ -108,6 +109,6 @@
       </div>
       <div class="footer-bottom"><span>© <span id="current-year"></span> The House of Petals. Made by hand, with heart.</span></div>
     </footer>
-    <div class="toast" role="status" aria-live="polite"></div>
+       <div class="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

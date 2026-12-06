@@ -51,7 +51,7 @@ function orderBody(overrides = {}) {
     delivery: {
       address: "12 Sampaguita Street",
       cityRegion: "Makati City",
-      zone: "metro_manila",
+      zone: "pasig_city",
       date: getEarliestDeliveryDate(),
     },
     paymentMethod: "gcash",
@@ -99,6 +99,24 @@ test("health endpoint reports the API is ready", async (t) => {
   const { inventory } = await inventoryResponse.json();
   assert.equal(inventory.ethernal, 3);
   assert.equal(inventory["fuzzy-pink"], 2);
+});
+
+test("CORS allows authenticated admin product mutations", async (t) => {
+  const { baseUrl } = await startTestServer(t, { frontendOrigin: "https://shop.example" });
+  const response = await fetch(`${baseUrl}/api/products/example`, {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://shop.example",
+      "Access-Control-Request-Method": "PATCH",
+      "Access-Control-Request-Headers": "authorization,content-type",
+    },
+  });
+
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://shop.example");
+  assert.match(response.headers.get("access-control-allow-methods"), /\bPATCH\b/);
+  assert.match(response.headers.get("access-control-allow-methods"), /\bDELETE\b/);
+  assert.match(response.headers.get("access-control-allow-headers"), /Authorization/i);
 });
 
 test("product catalog is public to read and admin writes require authentication", async (t) => {
@@ -371,6 +389,27 @@ test("admin product writes stay disabled until credentials are configured", asyn
   assert.equal((await response.json()).error, "admin_not_configured");
 });
 
+test("admin login probe validates credentials without deleting a product", async (t) => {
+  const { baseUrl } = await startTestServer(t, {
+    adminUsername: "florist",
+    adminPassword: "test-admin-password",
+  });
+  const catalogBefore = await fetch(`${baseUrl}/api/products`).then((response) => response.json());
+  const invalidCredentials = await fetch(`${baseUrl}/api/products/_admin-auth-check`, {
+    method: "DELETE",
+    headers: adminHeaders("florist", "incorrect-password"),
+  });
+  const validCredentials = await fetch(`${baseUrl}/api/products/_admin-auth-check`, {
+    method: "DELETE",
+    headers: adminHeaders(),
+  });
+  const catalogAfter = await fetch(`${baseUrl}/api/products`).then((response) => response.json());
+
+  assert.equal(invalidCredentials.status, 401);
+  assert.equal(validCredentials.status, 404);
+  assert.equal(catalogAfter.products.length, catalogBefore.products.length);
+});
+
 test("admin can create, edit, and delete products; COBOL prices a new catalog item", async (t) => {
   const { baseUrl, dataDir } = await startTestServer(t, {
     adminUsername: "florist",
@@ -495,7 +534,7 @@ test("COBOL calculates custom bouquet pricing from selected flowers", async (t) 
     delivery: {
       address: "4 Rose Avenue",
       cityRegion: "Cebu City",
-      zone: "nearby_provinces",
+      zone: "nearby_cities",
       date: getEarliestDeliveryDate(),
     },
     paymentMethod: "bank_transfer",
@@ -517,8 +556,8 @@ test("COBOL calculates custom bouquet pricing from selected flowers", async (t) 
 
   assert.equal(response.status, 201);
   assert.equal(result.subtotal, 900);
-  assert.equal(result.deliveryFee, 180);
-  assert.equal(result.total, 1080);
+  assert.equal(result.deliveryFee, 170);
+  assert.equal(result.total, 1070);
 });
 
 test("custom bouquet checkout prices each selected stem and ignores client prices", async (t) => {
@@ -632,13 +671,13 @@ test("invalid checkout fields are rejected before processing", async (t) => {
 
 test("COBOL independently validates required checkout fields and calendar dates", (t) => {
   const emptyContact = runCobolRequest(t, [
-    "ORDER|QW5h||YW5hQGV4YW1wbGUuY29t|MTIgU2FtcGFndWl0YSBTdHJlZXQ|TWFraXRp|METRO_MANILA|20261211|GCASH",
+    "ORDER|QW5h||YW5hQGV4YW1wbGUuY29t|MTIgU2FtcGFndWl0YSBTdHJlZXQ|TWFraXRp|PASIG_CITY|20261211|GCASH",
   ]);
   assert.equal(emptyContact.status, 1);
   assert.match(emptyContact.stdout, /ERROR\|validation\|Name, contact, email, address, and city are required/);
 
   const invalidDate = runCobolRequest(t, [
-    "ORDER|QW5h|MDkxMjM0NTY3ODk=|YW5hQGV4YW1wbGUuY29t|MTIgU2FtcGFndWl0YSBTdHJlZXQ|TWFraXRp|METRO_MANILA|20261340|GCASH",
+    "ORDER|QW5h|MDkxMjM0NTY3ODk=|YW5hQGV4YW1wbGUuY29t|MTIgU2FtcGFndWl0YSBTdHJlZXQ|TWFraXRp|PASIG_CITY|20261340|GCASH",
   ]);
   assert.equal(invalidDate.status, 1);
   assert.match(invalidDate.stdout, /ERROR\|validation\|Choose a valid delivery date/);

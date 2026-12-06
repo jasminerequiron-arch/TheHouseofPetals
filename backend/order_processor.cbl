@@ -119,12 +119,12 @@ main.
     end-perform
 
     evaluate order-zone
-        when "METRO_MANILA"
+                when "PASIG_CITY"
             move 120 to delivery-fee
-        when "NEARBY_PROVINCES"
-            move 180 to delivery-fee
-        when "OTHER_AREAS"
-            move 250 to delivery-fee
+        when "NEARBY_CITIES"
+            move 170 to delivery-fee
+        when "OTHER_METRO_MANILA"
+            move 200 to delivery-fee
         when other
             display "ERROR|validation|Choose a valid delivery area."
             move 1 to return-code
@@ -209,9 +209,9 @@ process-order.
         exit paragraph
     end-if
 
-    if order-zone not = "METRO_MANILA"
-        and order-zone not = "NEARBY_PROVINCES"
-        and order-zone not = "OTHER_AREAS"
+        if order-zone not = "PASIG_CITY"
+        and order-zone not = "NEARBY_CITIES"
+        and order-zone not = "OTHER_METRO_MANILA"
         move "validation" to error-code
         move "Choose a valid delivery area." to error-message
         move "Y" to has-error

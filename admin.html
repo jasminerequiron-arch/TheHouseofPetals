@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffaf7">
+    <meta name="description" content="Manage The House of Petals product catalog and inventory.">
+    <title>Product Management | The House of Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/config.js" defer></script>
+    <script src="js/admin.js" defer></script>
+  </head>
+  <body>
+    <header class="admin-header">
+      <a class="admin-wordmark" href="index.html"><span aria-hidden="true">✿</span><span>The House of Petals<small>PRODUCT STUDIO</small></span></a>
+      <a class="store-link" href="shop.html">View storefront <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="admin-shell">
+      <section class="admin-intro">
+        <p class="eyebrow">THE HOUSE OF PETALS · ADMIN</p>
+        <h1>Product <em>management.</em></h1>
+        <p>Keep your handmade collection and available stock in bloom.</p>
+      </section>
+
+      <section class="login-panel" id="login-panel" aria-labelledby="login-title">
+        <div>
+          <p class="eyebrow">PRIVATE CATALOG ACCESS</p>
+          <h2 id="login-title">Welcome back.</h2>
+          <p>Sign in with the admin credentials configured on your API server.</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <label>Username<input name="username" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-dark" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="security-note">Credentials are held in memory for this page session and sent only to the API. Use HTTPS when deployed.</p>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <div class="dashboard-toolbar">
+          <p class="form-message" id="dashboard-message" role="status" aria-live="polite"></p>
+          <button class="button button-light" id="logout-button" type="button">Sign out</button>
+        </div>
+
+        <div class="stats-grid" aria-label="Catalog summary">
+          <article class="stat-card"><span>PRODUCTS</span><strong id="product-count">0</strong></article>
+          <article class="stat-card"><span>AVAILABLE STOCK</span><strong id="stock-count">0</strong></article>
+          <article class="stat-card"><span>LOW OR OUT OF STOCK</span><strong id="low-stock-count">0</strong></article>
+        </div>
+
+        <div class="management-layout">
+          <section class="panel product-panel" aria-labelledby="catalog-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">YOUR COLLECTION</p><h2 id="catalog-title">Product catalog</h2></div>
+              <label class="search-control"><span class="sr-only">Search products</span><input id="product-search" type="search" placeholder="Search products"></label>
+            </div>
+            <div class="product-list" id="product-list" aria-live="polite"></div>
+          </section>
+
+          <section class="panel editor-panel" aria-labelledby="editor-title">
+            <p class="eyebrow">PRODUCT DETAILS</p>
+            <h2 id="editor-title">Add a new bloom.</h2>
+            <p class="editor-copy">Product updates are saved to the shared catalog and inventory.</p>
+            <form id="product-form" class="product-form">
+              <input name="productId" type="hidden">
+              <label>Product name<input name="name" maxlength="100" required></label>
+              <label>Description<textarea name="description" maxlength="1000" rows="3" required></textarea></label>
+              <div class="form-row">
+                <label>Category
+                  <select name="category" required>
+                    <option value="satin-ribbon">Satin Ribbon Flowers</option>
+                    <option value="fuzzy-wire">Fuzzy Wire Flowers</option>
+                    <option value="mini-bouquets">Mini Bouquets</option>
+                    <option value="customized-bouquets">Customized Bouquets</option>
+                    <option value="gift-sets">Gift Sets</option>
+                    <option value="mixed-bouquets">Mixed Bouquets</option>
+                  </select>
+                </label>
+                <label>Material
+                  <select name="material" required>
+                    <option value="Satin Ribbon">Satin Ribbon</option>
+                    <option value="Fuzzy Wire">Fuzzy Wire</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Price (PHP)<input name="price" type="number" min="1" max="1000000" step="1" required></label>
+                <label>Available stock<input name="stock" type="number" min="0" max="99999" step="1" required></label>
+              </div>
+              <label>Product image <span class="field-hint">PNG, JPEG or WebP · up to 1 MB</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <div class="image-preview" id="image-preview" hidden><img id="image-preview-img" alt="Product image preview"><span id="image-preview-label"></span></div>
+              <div class="editor-actions">
+                <button class="button button-dark" id="save-product" type="submit">Add product <span aria-hidden="true">→</span></button>
+                <button class="button button-light" id="cancel-edit" type="button" hidden>Cancel edit</button>
+              </div>
+              <p class="form-message" id="product-message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="admin-footer">Handmade with heart · The House of Petals</footer>
+  </body>
+</html>
